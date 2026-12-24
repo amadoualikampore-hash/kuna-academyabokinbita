@@ -1,334 +1,875 @@
 <!DOCTYPE html>
-<html lang="ha">
+<html lang="ha" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KUNA All-in-One Trading Suite</title>
-  <!-- Tailwind CSS CDN -->
+  <title>KUNA Unified Mini App — Kamporito USDT Niger Academy</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-base: #0b1120;
-      --bg-qx: #131722;
-      --bg-card: #1e293b;
-      --border-slate: #334155;
-      --qx-green: #0faf59;
-      --qx-red: #db4635;
+      --bg-base: #0a101d;
+      --bg-panel: #131b2e;
+      --bg-card: #19243b;
+      --border-line: #293856;
     }
-
-    * {
-      box-sizing: border-box;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    }
-
+    * { box-sizing: border-box; }
     body {
-      background-color: var(--bg-base);
-      color: #f8fafc;
       margin: 0;
-      min-height: 100vh;
+      background: var(--bg-base);
+      color: #f8fafc;
+      font-family: 'Inter', 'Cairo', system-ui, sans-serif;
       overflow-x: hidden;
     }
-
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #0b1120; }
-    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
-
-    .nav-tab-active {
-      background-color: #0faf59;
-      color: #06281c;
+    html[dir="rtl"] body { font-family: 'Cairo', 'Inter', sans-serif; }
+    .font-mono-num { font-family: 'JetBrains Mono', monospace; }
+    .panel { background: var(--bg-panel); border: 1px solid var(--border-line); }
+    .card { background: var(--bg-card); border: 1px solid var(--border-line); }
+    .tab-active {
+      background: linear-gradient(135deg, #0faf59, #0b8a46);
+      color: #052012;
       font-weight: 800;
-      box-shadow: 0 2px 12px rgba(15, 175, 89, 0.35);
+      border-color: #34d399;
     }
-
-    .qx-up { background-color: #0faf59; }
-    .qx-up:hover { background-color: #0c944b; }
-    .qx-down { background-color: #db4635; }
-    .qx-down:hover { background-color: #be3a2b; }
-
-    canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
+    canvas { display: block; width: 100%; height: 100%; }
   </style>
 </head>
-<body class="flex flex-col min-h-screen">
+<body class="min-h-screen flex flex-col">
+  <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-[#19243b] border border-amber-400/70 text-xs sm:text-sm font-semibold shadow-2xl"></div>
 
-  <!-- Sticky Top Header -->
-  <header class="sticky top-0 z-40 bg-[#131722]/95 backdrop-blur border-b border-[#334155] px-3 py-2.5">
-    <div class="max-w-[1480px] mx-auto flex flex-col gap-2">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5">
-          <!-- KUNA SVG Crest -->
-          <svg class="w-9 h-9 shrink-0 rounded-xl border border-emerald-500/40 bg-[#1e293b] p-1" viewBox="0 0 40 40" fill="none" aria-label="Tambarin KUNA">
-            <path d="M20 3L34 9V20C34 29.3 28 35.8 20 38C12 35.8 6 29.3 6 20V9L20 3Z" fill="#0f172a" stroke="#10b981" stroke-width="2"/>
-            <path d="M13 25L18 19L22 22L28 14" stroke="#10b981" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="28" cy="14" r="2.5" fill="#fbbf24"/>
-          </svg>
+  <header class="sticky top-0 z-40 bg-[#0d1424]/95 backdrop-blur border-b border-[#293856] px-3 py-3">
+    <div class="max-w-[1440px] mx-auto flex flex-col gap-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-[#19243b] border border-amber-400/50 flex items-center justify-center shrink-0">
+            <svg viewBox="0 0 64 64" class="w-8 h-8" aria-label="Tambarin KUNA">
+              <circle cx="32" cy="32" r="27" fill="none" stroke="#d4af37" stroke-width="2.5" />
+              <path d="M16 24 L32 16 L48 24 L32 32 Z" fill="#d4af37" />
+              <rect x="20" y="43" width="24" height="3.5" rx="1.5" fill="#e05206" />
+              <rect x="20" y="46.5" width="24" height="3" fill="#ffffff" />
+              <rect x="20" y="49.5" width="24" height="3.5" rx="1.5" fill="#0db02b" />
+            </svg>
+          </div>
           <div>
             <div class="flex items-center gap-2">
-              <span class="font-extrabold text-sm sm:text-base tracking-tight text-white">KUNA All-in-One Trading Suite</span>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">PWA DEMO</span>
+              <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white">Kamporito USDT Niger Academy</h1>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">ALL-IN-ONE</span>
             </div>
-            <p class="text-[11px] text-slate-400">Kamporito USDT Niger Academy (KUNA)</p>
+            <p class="text-[11px] text-slate-400">Mini App Haɗaɗɗe — Binary, Forex, Simulator, Kundin Kyandir, Lissafi &amp; Academy</p>
           </div>
         </div>
 
-        <div class="flex items-center gap-2 text-xs">
-          <div class="bg-[#1e293b] border border-[#334155] rounded-xl px-3 py-1.5">
-            <span class="text-slate-400">Binary:</span>
-            <strong id="hdrBinaryBal" class="text-emerald-400 font-mono">$10.00</strong>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <div class="card rounded-xl px-3 py-1.5">
+            <span class="text-slate-400">Maki:</span>
+            <strong id="hdrPoints" class="text-amber-400 font-mono-num">0</strong>
           </div>
-          <div class="bg-[#1e293b] border border-[#334155] rounded-xl px-3 py-1.5">
+          <div class="card rounded-xl px-3 py-1.5">
+            <span class="text-slate-400">Binary:</span>
+            <strong id="hdrBinary" class="text-emerald-400 font-mono-num">$10.00</strong>
+          </div>
+          <div class="card rounded-xl px-3 py-1.5">
             <span class="text-slate-400">Forex:</span>
-            <strong id="hdrForexEq" class="text-sky-400 font-mono">$10,000.00</strong>
+            <strong id="hdrForex" class="text-sky-400 font-mono-num">$10,000.00</strong>
+          </div>
+          <div class="flex items-center gap-1 bg-[#0a101d] border border-[#293856] rounded-xl p-1">
+            <button type="button" data-lang="ha" class="lang-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-amber-400 text-[#0a101d]">HA</button>
+            <button type="button" data-lang="fr" class="lang-btn px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-300">FR</button>
+            <button type="button" data-lang="ar" class="lang-btn px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-300">AR</button>
+            <button type="button" data-lang="en" class="lang-btn px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-300">EN</button>
           </div>
         </div>
       </div>
 
-      <!-- 5 Navigation Tabs -->
-      <nav class="flex items-center gap-1.5 overflow-x-auto pb-0.5" aria-label="Babban Jadawalin Shafi">
-        <button data-tab="binary" class="main-tab nav-tab-active px-3 py-2 rounded-xl text-xs sm:text-sm whitespace-nowrap transition">1. Binary Lab ($10)</button>
-        <button data-tab="forex" class="main-tab bg-[#1e293b] hover:bg-[#273549] text-slate-300 border border-[#334155] px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition">2. Forex Demo ($10,000)</button>
-        <button data-tab="sim" class="main-tab bg-[#1e293b] hover:bg-[#273549] text-slate-300 border border-[#334155] px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition">3. Demo Simulator</button>
-        <button data-tab="kundin" class="main-tab bg-[#1e293b] hover:bg-[#273549] text-slate-300 border border-[#334155] px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition">4. Kundin Kyandir</button>
-        <button data-tab="hub" class="main-tab bg-[#1e293b] hover:bg-[#273549] text-slate-300 border border-[#334155] px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition">5. Cibiyar KUNA</button>
+      <nav class="flex items-center gap-1.5 overflow-x-auto pb-0.5" aria-label="Sashen Mini App">
+        <button type="button" data-view="binary" class="nav-btn tab-active px-3 py-2 rounded-xl text-xs sm:text-sm whitespace-nowrap border transition">1. Binary QX ($10)</button>
+        <button type="button" data-view="forex" class="nav-btn card text-slate-300 hover:text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition">2. Forex &amp; Sim ($10k)</button>
+        <button type="button" data-view="kundin" class="nav-btn card text-slate-300 hover:text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition">3. Kundin Kyandir</button>
+        <button type="button" data-view="calc" class="nav-btn card text-slate-300 hover:text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition">4. Lissafi &amp; Risk</button>
+        <button type="button" data-view="quiz" class="nav-btn card text-slate-300 hover:text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition">5. Quiz &amp; Termux</button>
+        <button type="button" data-view="academy" class="nav-btn card text-slate-300 hover:text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition">6. Cibiyar KUNA</button>
       </nav>
     </div>
   </header>
 
-  <!-- Toast Notification Banner -->
-  <div id="toastBanner" class="hidden fixed top-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-[#1e293b] border border-amber-400/70 text-white text-xs sm:text-sm font-semibold shadow-2xl"></div>
-
-  <!-- Main Content -->
-  <main class="flex-1 max-w-[1480px] w-full mx-auto p-3 flex flex-col gap-4">
-
-    <!-- 1. Binary Lab ($10) -->
-    <section id="view-binary" class="tab-view flex flex-col gap-3">
-      <div class="bg-[#131722] border border-[#334155] rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+  <main class="flex-1 max-w-[1440px] w-full mx-auto p-3 sm:p-4 space-y-4">
+    <!-- VIEW 1: BINARY QX -->
+    <section id="view-binary" class="app-view space-y-3">
+      <div class="panel rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2">
-          <span class="text-xs font-bold text-amber-400 bg-amber-500/15 border border-amber-500/30 px-2.5 py-1 rounded-lg">QUOTEX DEMO</span>
-          <select id="binPairSelect" class="bg-[#1e293b] border border-[#334155] rounded-xl px-3 py-1.5 text-xs sm:text-sm font-semibold text-white outline-none">
+          <span class="text-xs font-bold text-amber-300 bg-amber-500/15 border border-amber-400/30 px-2.5 py-1 rounded-lg">QUOTEX DEMO</span>
+          <select id="binPair" class="card rounded-xl px-3 py-1.5 text-xs sm:text-sm font-semibold text-white outline-none">
             <option value="EUR/USD">EUR/USD (OTC - 85%)</option>
             <option value="GBP/AUD">GBP/AUD (OTC - 87%)</option>
             <option value="BTC/USDT">BTC/USDT (OTC - 82%)</option>
           </select>
-          <span id="binTimerEl" class="text-xs font-mono text-amber-300 bg-[#1e293b] border border-[#334155] px-2.5 py-1.5 rounded-xl">Kyandir na gaba: 10s</span>
+          <span id="binTimer" class="card rounded-xl px-3 py-1.5 text-xs font-mono-num text-amber-300">Kyandir: 10s</span>
         </div>
         <div class="flex items-center gap-2">
-          <div class="bg-[#1e293b] border border-[#334155] rounded-xl px-3 py-1.5 text-xs">
+          <div class="card rounded-xl px-3 py-1.5 text-xs">
             <span class="text-slate-400">Asusu:</span>
-            <strong id="binBalEl" class="text-emerald-400 font-mono text-sm">$10.00</strong>
+            <strong id="binBal" class="text-emerald-400 font-mono-num text-sm">$10.00</strong>
           </div>
-          <button id="binReloadBtn" class="bg-amber-500 hover:bg-amber-400 text-[#0b1120] font-extrabold text-xs px-3 py-2 rounded-xl transition">↻ Sake Loda +10</button>
+          <button type="button" id="binReload" class="bg-amber-400 hover:bg-amber-300 text-[#0a101d] font-extrabold text-xs px-3 py-2 rounded-xl transition">↻ +$10</button>
         </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
-        <div class="lg:col-span-9 flex flex-col gap-2">
-          <div class="relative h-[360px] sm:h-[440px] bg-[#131722] border border-[#334155] rounded-2xl overflow-hidden">
+        <div class="lg:col-span-9 space-y-2">
+          <div class="relative h-[360px] sm:h-[440px] panel rounded-2xl overflow-hidden">
             <canvas id="binCanvas"></canvas>
           </div>
-          <div id="binCandleExplain" class="bg-[#1e293b] border border-[#334155] rounded-2xl p-3 text-xs sm:text-sm text-slate-200">
-            <strong class="text-sky-400">Bayanin Kyandir:</strong> Ana nazarin kyandir na ƙarshe...
+          <div id="binExplain" class="card rounded-2xl p-3 text-xs sm:text-sm text-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div><strong class="text-sky-400">Sharhin Kyandir:</strong> <span id="binPatternText">Ana nazari...</span></div>
+            <span id="binOhlc" class="font-mono-num text-[11px] text-slate-400">O: -- | H: -- | L: -- | C: --</span>
           </div>
         </div>
 
-        <aside class="lg:col-span-3 bg-[#131722] border border-[#334155] rounded-2xl p-3 flex flex-col gap-3">
+        <aside class="lg:col-span-3 panel rounded-2xl p-3.5 flex flex-col gap-3">
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Lokacin Rufe Ciniki (Expiry)</label>
+            <label class="block text-[11px] text-slate-400 uppercase font-bold mb-1">Expiry</label>
             <div class="grid grid-cols-3 gap-1.5">
-              <button data-exp="15" class="bin-exp py-2 rounded-xl bg-[#1e293b] border border-[#334155] text-xs font-bold text-slate-300">15s</button>
-              <button data-exp="30" class="bin-exp py-2 rounded-xl bg-sky-500/20 border border-sky-400 text-xs font-bold text-white">30s</button>
-              <button data-exp="60" class="bin-exp py-2 rounded-xl bg-[#1e293b] border border-[#334155] text-xs font-bold text-slate-300">60s</button>
+              <button type="button" data-exp="15" class="bin-exp py-2 rounded-xl card text-xs font-bold text-slate-300">15s</button>
+              <button type="button" data-exp="30" class="bin-exp py-2 rounded-xl bg-sky-500/20 border border-sky-400 text-xs font-bold text-white">30s</button>
+              <button type="button" data-exp="60" class="bin-exp py-2 rounded-xl card text-xs font-bold text-slate-300">60s</button>
             </div>
           </div>
-
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Adadin Ciniki ($)</label>
-            <input id="binAmtInput" type="number" min="1" max="100" step="1" value="2" class="w-full bg-[#1e293b] border border-[#334155] rounded-xl px-3 py-2 text-sm font-bold text-white outline-none" />
+            <label class="block text-[11px] text-slate-400 uppercase font-bold mb-1">Zuba Jari ($)</label>
+            <input id="binAmt" type="number" min="1" max="100" step="1" value="2" class="w-full card rounded-xl px-3 py-2 text-sm font-bold text-white outline-none" />
             <div class="grid grid-cols-4 gap-1.5 mt-1.5">
-              <button data-amt="1" class="bin-amt py-1 rounded-lg bg-[#1e293b] text-xs font-semibold text-slate-300 hover:bg-[#273549]">$1</button>
-              <button data-amt="2" class="bin-amt py-1 rounded-lg bg-[#1e293b] text-xs font-semibold text-slate-300 hover:bg-[#273549]">$2</button>
-              <button data-amt="5" class="bin-amt py-1 rounded-lg bg-[#1e293b] text-xs font-semibold text-slate-300 hover:bg-[#273549]">$5</button>
-              <button data-amt="10" class="bin-amt py-1 rounded-lg bg-[#1e293b] text-xs font-semibold text-slate-300 hover:bg-[#273549]">$10</button>
+              <button type="button" data-amt="1" class="bin-amt py-1 rounded-lg card text-xs text-slate-300">$1</button>
+              <button type="button" data-amt="2" class="bin-amt py-1 rounded-lg card text-xs text-slate-300">$2</button>
+              <button type="button" data-amt="5" class="bin-amt py-1 rounded-lg card text-xs text-slate-300">$5</button>
+              <button type="button" data-amt="10" class="bin-amt py-1 rounded-lg card text-xs text-slate-300">$10</button>
             </div>
           </div>
-
-          <div class="bg-[#1e293b] border border-[#334155] rounded-xl p-2.5 flex items-center justify-between text-xs">
+          <div class="card rounded-xl p-2.5 flex items-center justify-between text-xs">
             <span class="text-slate-400">Dawowa:</span>
-            <strong id="binPayoutEl" class="text-emerald-400 font-mono text-sm">$3.70</strong>
+            <strong id="binPayout" class="text-emerald-400 font-mono-num text-sm">$3.70</strong>
           </div>
-
-          <button id="binUpBtn" class="qx-up w-full py-3.5 rounded-xl font-extrabold text-white text-sm flex items-center justify-between px-4 transition shadow-lg">
+          <button type="button" id="binUp" class="w-full py-3.5 rounded-xl bg-[#0faf59] hover:bg-[#0c944b] font-extrabold text-white text-sm flex items-center justify-between px-4 transition">
             <span>TASHI (UP)</span><span>▲</span>
           </button>
-          <button id="binDownBtn" class="qx-down w-full py-3.5 rounded-xl font-extrabold text-white text-sm flex items-center justify-between px-4 transition shadow-lg">
+          <button type="button" id="binDown" class="w-full py-3.5 rounded-xl bg-[#db4635] hover:bg-[#be3a2b] font-extrabold text-white text-sm flex items-center justify-between px-4 transition">
             <span>FAƊUWA (DOWN)</span><span>▼</span>
           </button>
-
-          <div id="binActiveBox" class="bg-[#1e293b] border border-dashed border-[#334155] rounded-xl p-2.5 text-xs text-slate-300">
-            Babu ciniki mai gudana yanzu.
-          </div>
+          <div id="binActive" class="card border-dashed rounded-xl p-2.5 text-xs text-slate-300">Babu ciniki mai gudana yanzu.</div>
         </aside>
       </div>
 
-      <div class="bg-[#1e293b] border border-[#334155] rounded-2xl p-3">
+      <div class="panel rounded-2xl p-3">
         <div class="flex items-center justify-between mb-2">
-          <h3 class="font-bold text-sm text-white">Sharhin Cinikin Binary (Nasara / Asara)</h3>
-          <button id="binClearBtn" class="text-xs px-2.5 py-1 rounded-lg bg-[#0b1120] border border-[#334155] text-slate-300 hover:text-white">Goge Tarihi</button>
+          <h3 class="text-sm font-bold">Tarihin Cinikin Binary</h3>
+          <button type="button" id="binClear" class="text-xs px-2.5 py-1 rounded-lg card text-slate-300 hover:text-white">Goge Tarihi</button>
         </div>
-        <div id="binHistoryList" class="flex flex-col gap-2 text-xs text-slate-400">
-          Har yanzu ba a kammala cinikin Binary ba.
-        </div>
+        <div id="binHistory" class="space-y-1.5 text-xs text-slate-400">Har yanzu ba a kammala ciniki ba.</div>
       </div>
     </section>
 
-    <!-- 2. Forex Demo ($10,000) -->
-    <section id="view-forex" class="tab-view hidden flex flex-col gap-3">
-      <div class="bg-[#1e293b] border border-[#334155] rounded-2xl p-3 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-        <div class="bg-[#0b1120] border border-[#334155] rounded-xl p-2.5">
-          <div class="text-[11px] text-slate-400">Asusu (Balance)</div>
-          <div id="fxBalEl" class="text-base font-extrabold text-white font-mono">$10,000.00</div>
+    <!-- VIEW 2: FOREX & SIMULATOR -->
+    <section id="view-forex" class="app-view hidden space-y-3">
+      <div class="panel rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-fx="EUR/USD" class="fx-pair px-3 py-1.5 rounded-xl bg-sky-500 text-[#0a101d] font-bold text-xs">EUR/USD</button>
+          <button type="button" data-fx="GBP/USD" class="fx-pair px-3 py-1.5 rounded-xl card text-slate-300 font-semibold text-xs">GBP/USD</button>
+          <button type="button" data-fx="XAU/USD" class="fx-pair px-3 py-1.5 rounded-xl card text-slate-300 font-semibold text-xs">XAU/USD</button>
+          <button type="button" id="fxPause" class="px-3 py-1.5 rounded-xl bg-emerald-500 text-[#052012] font-extrabold text-xs">⏸ Tsayar</button>
+          <button type="button" data-spd="1" class="fx-spd px-2.5 py-1.5 rounded-xl bg-amber-400 text-[#0a101d] font-bold text-xs">1x</button>
+          <button type="button" data-spd="2" class="fx-spd px-2.5 py-1.5 rounded-xl card text-slate-300 text-xs">2x</button>
+          <button type="button" data-spd="5" class="fx-spd px-2.5 py-1.5 rounded-xl card text-slate-300 text-xs">5x</button>
+          <button type="button" id="fxZoomOut" class="px-2.5 py-1.5 rounded-xl card text-xs font-bold">−</button>
+          <button type="button" id="fxZoomIn" class="px-2.5 py-1.5 rounded-xl card text-xs font-bold">+</button>
         </div>
-        <div class="bg-[#0b1120] border border-[#334155] rounded-xl p-2.5">
-          <div class="text-[11px] text-slate-400">Jimillar Kuɗi (Equity)</div>
-          <div id="fxEqEl" class="text-base font-extrabold text-sky-400 font-mono">$10,000.00</div>
-        </div>
-        <div class="bg-[#0b1120] border border-[#334155] rounded-xl p-2.5">
-          <div class="text-[11px] text-slate-400">Riba / Asara (Floating P&L)</div>
-          <div id="fxPnlEl" class="text-base font-extrabold text-emerald-400 font-mono">$0.00</div>
-        </div>
-        <div class="bg-[#0b1120] border border-[#334155] rounded-xl p-2.5 flex items-center justify-between gap-2">
-          <div>
-            <div class="text-[11px] text-slate-400">Farashi</div>
-            <div id="fxPriceEl" class="text-sm font-extrabold text-amber-300 font-mono">--</div>
-          </div>
-          <button id="fxResetBtn" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-[#0b1120] font-bold text-xs">Reset $10k</button>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <div class="card rounded-xl px-3 py-1.5">Bal: <strong id="fxBal" class="font-mono-num text-white">$10,000.00</strong></div>
+          <div class="card rounded-xl px-3 py-1.5">Eq: <strong id="fxEq" class="font-mono-num text-sky-400">$10,000.00</strong></div>
+          <div class="card rounded-xl px-3 py-1.5">P&amp;L: <strong id="fxPnl" class="font-mono-num text-emerald-400">$0.00</strong></div>
+          <button type="button" id="fxReset" class="px-3 py-1.5 rounded-xl bg-amber-400 text-[#0a101d] font-bold text-xs">Reset $10k</button>
         </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
-        <div class="lg:col-span-9 flex flex-col gap-2">
-          <div class="flex flex-wrap items-center justify-between gap-2 bg-[#1e293b] border border-[#334155] rounded-2xl p-2.5">
-            <div class="flex items-center gap-1.5">
-              <button data-fx="EUR/USD" class="fx-pair px-3 py-1.5 rounded-xl bg-sky-500 text-[#0b1120] font-bold text-xs">EUR/USD</button>
-              <button data-fx="GBP/USD" class="fx-pair px-3 py-1.5 rounded-xl bg-[#0b1120] border border-[#334155] text-slate-300 font-semibold text-xs">GBP/USD</button>
-              <button data-fx="XAU/USD" class="fx-pair px-3 py-1.5 rounded-xl bg-[#0b1120] border border-[#334155] text-slate-300 font-semibold text-xs">XAU/USD</button>
-            </div>
-            <span class="text-xs text-emerald-400 font-semibold">● MA(10) Mai Aiki</span>
-          </div>
-          <div class="relative h-[360px] sm:h-[430px] bg-[#131722] border border-[#334155] rounded-2xl overflow-hidden">
-            <canvas id="fxCanvas"></canvas>
-          </div>
+        <div class="lg:col-span-9 relative h-[380px] sm:h-[450px] panel rounded-2xl overflow-hidden">
+          <canvas id="fxCanvas"></canvas>
         </div>
-
-        <aside class="lg:col-span-3 bg-[#1e293b] border border-[#334155] rounded-2xl p-3 flex flex-col gap-3">
-          <h3 class="font-bold text-sm text-white">Umarnin Forex</h3>
+        <aside class="lg:col-span-3 panel rounded-2xl p-3.5 space-y-3">
+          <h3 class="text-sm font-bold">Umarnin Forex</h3>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Girman Lot (Lot Size)</label>
-            <select id="fxLotSelect" class="w-full bg-[#0b1120] border border-[#334155] rounded-xl px-3 py-2 text-sm font-bold text-white outline-none">
-              <option value="0.01">0.01 Lot (Micro)</option>
-              <option value="0.1" selected>0.10 Lot (Mini)</option>
+            <label class="block text-xs text-slate-400 mb-1">Lot Size</label>
+            <select id="fxLot" class="w-full card rounded-xl px-3 py-2 text-sm font-bold text-white outline-none">
+              <option value="0.01">0.01 Lot</option>
+              <option value="0.1" selected>0.10 Lot</option>
               <option value="0.5">0.50 Lot</option>
-              <option value="1.0">1.00 Lot (Standard)</option>
+              <option value="1.0">1.00 Lot</option>
             </select>
           </div>
           <div class="grid grid-cols-2 gap-2">
             <div>
-              <label class="block text-xs text-slate-400 mb-1">Take Profit (TP)</label>
-              <input id="fxTpInput" type="number" step="any" placeholder="Zaɓi" class="w-full bg-[#0b1120] border border-[#334155] rounded-xl px-2.5 py-2 text-xs text-white outline-none" />
+              <label class="block text-xs text-slate-400 mb-1">TP</label>
+              <input id="fxTp" type="number" step="any" placeholder="Zaɓi" class="w-full card rounded-xl px-2.5 py-2 text-xs text-white outline-none" />
             </div>
             <div>
-              <label class="block text-xs text-slate-400 mb-1">Stop Loss (SL)</label>
-              <input id="fxSlInput" type="number" step="any" placeholder="Zaɓi" class="w-full bg-[#0b1120] border border-[#334155] rounded-xl px-2.5 py-2 text-xs text-white outline-none" />
+              <label class="block text-xs text-slate-400 mb-1">SL</label>
+              <input id="fxSl" type="number" step="any" placeholder="Zaɓi" class="w-full card rounded-xl px-2.5 py-2 text-xs text-white outline-none" />
             </div>
           </div>
-          <div class="grid grid-cols-2 gap-2 pt-1">
-            <button id="fxBuyBtn" class="qx-up py-3 rounded-xl font-extrabold text-white text-sm">BUY (SAYA)</button>
-            <button id="fxSellBtn" class="qx-down py-3 rounded-xl font-extrabold text-white text-sm">SELL (SIYAR)</button>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="fxBuy" class="py-3 rounded-xl bg-[#0faf59] hover:bg-[#0c944b] font-extrabold text-white text-sm">BUY</button>
+            <button type="button" id="fxSell" class="py-3 rounded-xl bg-[#db4635] hover:bg-[#be3a2b] font-extrabold text-white text-sm">SELL</button>
           </div>
-          <div class="bg-[#0b1120] border border-[#334155] rounded-xl p-2.5 text-xs text-slate-400 leading-relaxed">
-            Lura: TP da SL suna rufe ciniki ta atomatik idan farashi ya kai matakin da ka sa.
-          </div>
+          <div id="fxOpen" class="card rounded-xl p-2.5 text-xs text-slate-300 space-y-1.5 max-h-44 overflow-y-auto">Babu ciniki a buɗe.</div>
         </aside>
       </div>
+    </section>
 
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        <div class="bg-[#1e293b] border border-[#334155] rounded-2xl p-3">
-          <h3 class="font-bold text-sm text-white mb-2">Buɗaɗɗun Cinikoki (Open Positions)</h3>
-          <div id="fxOpenList" class="overflow-x-auto text-xs text-slate-400">Babu ciniki a buɗe yanzu.</div>
+    <!-- VIEW 3: KUNDIN KYANDIR -->
+    <section id="view-kundin" class="app-view hidden space-y-3">
+      <div class="panel rounded-2xl p-4 flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
+        <div>
+          <h2 class="text-lg font-extrabold text-amber-400">Kundin Kyandir (Candlestick Encyclopedia)</h2>
+          <p class="text-xs text-slate-400">Danna kowane kati don ganin cikakken bayanin kyandir ɗin.</p>
         </div>
-        <div class="bg-[#1e293b] border border-[#334155] rounded-2xl p-3">
-          <h3 class="font-bold text-sm text-white mb-2">Tarihin Cinikin Forex</h3>
-          <div id="fxHistoryList" class="overflow-x-auto text-xs text-slate-400">Babu tarihin ciniki tukuna.</div>
+        <div class="flex flex-wrap gap-2">
+          <input id="kSearch" type="text" placeholder="Nemo Doji, Hammer, Engulfing..." class="card rounded-xl px-3 py-2 text-xs sm:text-sm text-white outline-none" />
+          <select id="kFilter" class="card rounded-xl px-3 py-2 text-xs sm:text-sm text-white outline-none">
+            <option value="all">Duka</option>
+            <option value="bull">Tashi (Bullish)</option>
+            <option value="bear">Faɗuwa (Bearish)</option>
+            <option value="neutral">Jinkiri (Neutral)</option>
+          </select>
+        </div>
+      </div>
+      <div id="kGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- VIEW 4: LISSAFI & RISK -->
+    <section id="view-calc" class="app-view hidden grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="panel rounded-2xl p-5 space-y-4">
+        <h2 class="text-lg font-bold text-amber-400">Lissafin USDT zuwa CFA</h2>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Farashin 1 USDT (CFA)</label>
+            <input id="rateIn" type="number" value="610" class="w-full card rounded-xl px-3 py-2.5 text-sm font-bold text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Adadin USDT</label>
+            <input id="usdtIn" type="number" value="50" class="w-full card rounded-xl px-3 py-2.5 text-sm font-bold text-white" />
+          </div>
+        </div>
+        <div class="card rounded-xl p-4 flex items-center justify-between">
+          <div>
+            <div class="text-xs text-slate-400">Sakamako</div>
+            <div id="calcOut" class="text-2xl font-extrabold text-amber-400 font-mono-num">30,500 CFA</div>
+          </div>
+          <button type="button" id="calcClaim" class="px-4 py-2.5 rounded-xl bg-amber-400 text-[#0a101d] font-bold text-xs">+2 Maki</button>
+        </div>
+      </div>
+
+      <div class="panel rounded-2xl p-5 space-y-4">
+        <h2 class="text-lg font-bold text-amber-400">Kayyade Hadarin Ciniki (Risk)</h2>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Jimillar Kuɗi (CFA)</label>
+            <input id="capIn" type="number" value="100000" class="w-full card rounded-xl px-3 py-2.5 text-sm font-bold text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Kashi % Hatsari</label>
+            <input id="riskIn" type="number" value="2" step="0.5" class="w-full card rounded-xl px-3 py-2.5 text-sm font-bold text-white" />
+          </div>
+        </div>
+        <div class="card rounded-xl p-4 flex items-center justify-between">
+          <div>
+            <div class="text-xs text-slate-400">Matsakaicin Asara</div>
+            <div id="riskOut" class="text-2xl font-extrabold text-emerald-400 font-mono-num">2,000 CFA</div>
+          </div>
+          <button type="button" id="riskClaim" class="px-4 py-2.5 rounded-xl bg-emerald-500 text-[#052012] font-bold text-xs">+3 Maki</button>
         </div>
       </div>
     </section>
 
-    <!-- 3. Demo Simulator -->
-    <section id="view-sim" class="tab-view hidden flex flex-col gap-3">
-      <div class="bg-[#1e293b] border border-[#334155] rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="simPauseBtn" class="px-4 py-2 rounded-xl bg-emerald-500 text-[#06281c] font-extrabold text-xs sm:text-sm">⏸ Tsayar da Kasuwa</button>
-          <div class="flex items-center gap-1 bg-[#0b1120] border border-[#334155] rounded-xl p-1">
-            <button data-spd="1" class="sim-spd px-3 py-1 rounded-lg bg-sky-500 text-[#0b1120] font-bold text-xs">1x</button>
-            <button data-spd="2" class="sim-spd px-3 py-1 rounded-lg text-slate-300 font-semibold text-xs">2x</button>
-            <button data-spd="5" class="sim-spd px-3 py-1 rounded-lg text-slate-300 font-semibold text-xs">5x</button>
-          </div>
-          <div class="flex items-center gap-1 bg-[#0b1120] border border-[#334155] rounded-xl p-1">
-            <button id="simZoomOut" class="px-3 py-1 rounded-lg text-slate-200 font-bold text-sm">Zoom −</button>
-            <button id="simZoomIn" class="px-3 py-1 rounded-lg text-slate-200 font-bold text-sm">Zoom +</button>
-          </div>
-        </div>
-        <div class="text-xs text-slate-300 font-mono">
-          Farashin Bita: <strong id="simPriceEl" class="text-emerald-400">--</strong>
-        </div>
-      </div>
-
-      <div class="relative h-[420px] sm:h-[500px] bg-[#131722] border border-[#334155] rounded-2xl overflow-hidden">
-        <canvas id="simCanvas"></canvas>
-      </div>
-    </section>
-
-    <!-- 4. Kundin Kyandir -->
-    <section id="view-kundin" class="tab-view hidden flex flex-col gap-3">
-      <div class="bg-[#1e293b] border border-[#334155] rounded-2xl p-3 flex flex-col gap-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="font-extrabold text-base text-white">Kundin Kyandir & Gwajin Bita</h2>
-          <div class="flex gap-1.5">
-            <button id="kSubCatalog" class="px-3 py-1.5 rounded-xl bg-emerald-500 text-[#06281c] font-bold text-xs">Kundi</button>
-            <button id="kSubQuiz" class="px-3 py-1.5 rounded-xl bg-[#0b1120] border border-[#334155] text-slate-300 font-semibold text-xs">Gwajin Ɗalibai (Quiz)</button>
-          </div>
-        </div>
-
-        <div id="kCatalogControls" class="flex flex-col sm:flex-row gap-2">
-          <input id="kSearchInput" type="text" placeholder="Nemo kyandir (Doji, Hammer, Engulfing, Morning Star)..." class="flex-1 bg-[#0b1120] border border-[#334155] rounded-xl px-3 py-2 text-sm text-white outline-none" />
-          <div class="flex flex-wrap gap-1.5" id="kFilterRow">
-            <button data-kf="all" class="k-filter px-3 py-2 rounded-xl bg-sky-500 text-[#0b1120] font-bold text-xs">Duka</button>
-            <button data-kf="bullish" class="k-filter px-3 py-2 rounded-xl bg-[#0b1120] border border-[#334155] text-slate-300 text-xs">Tashi</button>
-            <button data-kf="bearish" class="k-filter px-3 py-2 rounded-xl bg-[#0b1120] border border-[#334155] text-slate-300 text-xs">Faɗuwa</button>
-            <button data-kf="neutral" class="k-filter px-3 py-2 rounded-xl bg-[#0b1120] border border-[#334155] text-slate-300 text-xs">Jinkiri</button>
-          </div>
-        </div>
-      </div>
-
-      <div id="kCatalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-
-      <div id="kQuizBox" class="hidden bg-[#1e293b] border border-[#334155] rounded-2xl p-4 flex flex-col gap-3">
+    <!-- VIEW 5: QUIZ & TERMUX -->
+    <section id="view-quiz" class="app-view hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="panel rounded-2xl p-5 space-y-4">
         <div class="flex items-center justify-between">
-          <span id="kQuizProgress" class="text-xs font-bold text-sky-400">Tambaya 1 / 3</span>
-          <span id="kQuizScore" class="text-xs font-bold text-emerald-400">Maki: 0</span>
+          <h2 class="text-lg font-bold text-amber-400">Gwajin Tambayoyi (Quiz)</h2>
+          <span id="quizMeta" class="card px-3 py-1 rounded-full text-xs text-amber-300">1 / 3</span>
         </div>
-        <h3 id="kQuizQuestion" class="text-base font-extrabold text-white"></h3>
-        <div id="kQuizOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
-        <div id="kQuizFeedback" class="text-xs text-slate-300"></div>
+        <p id="quizQ" class="text-base font-bold"></p>
+        <div id="quizOpts" class="space-y-2"></div>
+        <p id="quizFb" class="text-xs font-semibold text-emerald-400 min-h-[1.25rem]"></p>
+        <button type="button" id="quizNext" class="px-4 py-2.5 rounded-xl bg-amber-400 text-[#0a101d] font-bold text-xs">Tambaya Ta Gaba</button>
+      </div>
+
+      <div class="panel rounded-2xl p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold text-amber-400">Termux CLI (Python)</h2>
+          <button type="button" id="copyTermux" class="px-3 py-1.5 rounded-xl card text-xs font-bold text-amber-300">Kwafa</button>
+        </div>
+        <pre id="termuxPre" class="bg-black border border-[#293856] rounded-xl p-4 font-mono-num text-xs text-emerald-300 overflow-x-auto">pkg update &amp;&amp; pkg upgrade -y
+pkg install python -y
+mkdir -p ~/kamporito_app &amp;&amp; cd ~/kamporito_app
+nano app.py
+python app.py</pre>
       </div>
     </section>
 
-    <!-- 5. Cibiyar KUNA -->
-    <section id
+    <!-- VIEW 6: CIBIYAR KUNA (MODULES, REFERRAL, ADMIN INBOX & CSV) -->
+    <section id="view-academy" class="app-view hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 panel rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-bold text-amber-400">Fasalolin Karatu 11 (KUNA)</h2>
+            <span id="modProg" class="text-xs font-bold text-emerald-400">0 / 11 An Kammala</span>
+          </div>
+          <div id="modulesList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <div class="panel rounded-2xl p-5 space-y-4">
+          <h2 class="text-lg font-bold text-amber-400">Gayyata &amp; Admin</h2>
+          <div class="card rounded-xl p-3 space-y-1 text-xs">
+            <div class="text-slate-400">Biya / Tuntuba:</div>
+            <div class="font-bold text-white">10,000 FCFA (MyNita / Amanata / Wave) ko $16 USDT BEP-20</div>
+            <div class="text-emerald-400">WhatsApp: 89138178 / 84970557</div>
+          </div>
+          <div class="space-y-2">
+            <input id="stuName" type="text" placeholder="Sunan ɗalibi..." class="w-full card rounded-xl px-3 py-2 text-xs text-white outline-none" />
+            <input id="stuRef" type="text" placeholder="Lambar gayyata (zaɓi)..." class="w-full card rounded-xl px-3 py-2 text-xs text-white outline-none" />
+            <button type="button" id="addStuBtn" class="w-full py-2.5 rounded-xl bg-emerald-500 text-[#052012] font-extrabold text-xs">Yi Rajista (+1 Gayyata)</button>
+          </div>
+          <div id="stuRoster" class="space-y-1.5 text-xs max-h-40 overflow-y-auto"></div>
+
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" id="exportCsvBtn" class="px-3 py-2 rounded-xl bg-amber-400 text-[#0a101d] font-bold text-xs">Fitar da CSV</button>
+            <button type="button" id="seedMsgBtn" class="px-3 py-2 rounded-xl card text-sky-300 font-semibold text-xs">+ Sakon Gwaji</button>
+          </div>
+
+          <div class="pt-2 space-y-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400">Sakonnin Ɗalibai (Admin Inbox)</h3>
+            <div id="adminInbox" class="space-y-2 text-xs max-h-60 overflow-y-auto"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="kModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="panel rounded-2xl max-w-lg w-full p-5 space-y-3 relative">
+      <button type="button" id="kClose" class="absolute top-3 right-3 w-8 h-8 rounded-lg card text-sm font-bold">×</button>
+      <h3 id="kModalTitle" class="text-lg font-extrabold text-amber-400"></h3>
+      <p id="kModalSub" class="text-xs text-sky-400 font-semibold"></p>
+      <div id="kModalBody" class="space-y-2 text-xs sm:text-sm text-slate-200"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORE_KEY = 'kuna_unified_suite_v1';
+      const MODULES_11 = [
+        'TokenPocket', 'Binance', 'Bybit', 'Quotex', 'Pocket Option',
+        'Neolife', 'Termux', 'TradingView', 'BCA Biz Connect Academy', 'XAUUSD', 'MT4 / MT5'
+      ];
+      const CANDLES_DB = [
+        { name: 'Doji', ha: 'Jinkirin Kasuwa', dir: 'neutral', rate: '52–58%', role: 'Kunne-doki tsakanin masu saye da masu sayarwa.', tip: 'Jira kyandir na gaba ya tabbatar da alkibla.' },
+        { name: 'Hammer', ha: 'Guduma Mai Tashi', dir: 'bull', rate: '63–70%', role: 'Tura farashi sama daga gindin faɗuwa.', tip: 'Fi ƙarfi a kan Support.' },
+        { name: 'Shooting Star', ha: 'Tauraro Mai Faɗuwa', dir: 'bear', rate: '62–69%', role: 'Juriya a saman tashi; alamar faɗuwa.', tip: 'Yi amfani da shi kusa da Resistance.' },
+        { name: 'Bullish Engulfing', ha: 'Hadiye Mai Tashi', dir: 'bull', rate: '68–75%', role: 'Koren kyandir ya rufe na baya gaba ɗaya.', tip: 'Sigina mai ƙarfi bayan downtrend.' },
+        { name: 'Bearish Engulfing', ha: 'Hadiye Mai Faɗuwa', dir: 'bear', rate: '67–74%', role: 'Jan kyandir ya rufe na baya gaba ɗaya.', tip: 'Sigina mai ƙarfi bayan uptrend.' },
+        { name: 'Morning Star', ha: 'Tauraron Safiya', dir: 'bull', rate: '70–78%', role: 'Tsarin kyandir 3 na juyawa zuwa sama.', tip: 'Kyakkyawa a gindin kasuwa.' }
+      ];
+      const QUIZ_DB = [
+        { q: 'Me ya fi muhimmanci kafin tura USDT?', opts: ['A) Tabbatar da network (BEP20/TRC20) & adireshi', 'B) Tura ba tare da dubawa ba'], ans: 0, exp: 'Daidai! Kuskuren network na iya jawo asara.' },
+        { q: 'Menene ma’anar Risk Management?', opts: ['A) Kayyade asarar da za ka iya jurewa', 'B) Saka dukkan jari a ciniki ɗaya'], ans: 0, exp: 'Daidai! Kare jari shi ne matakin farko.' },
+        { q: 'Idan kyandir ya yi Hammer a kan Support, me hakan ke nufi?', opts: ['A) Yuwuwar dawowar masu saye', 'B) Kasuwa ta rufe har abada'], ans: 0, exp: 'Daidai! Rejection daga ƙasa.' }
+      ];
+
+      let savedRaw = {};
+      try { savedRaw = JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch (_) {}
+
+      const state = Object.assign({
+        points: 0,
+        binBal: 10,
+        binExp: 30,
+        binAmt: 2,
+        binHistory: [],
+        fxBal: 10000,
+        fxPair: 'EUR/USD',
+        fxPaused: false,
+        fxSpeed: 1,
+        fxZoom: 40,
+        fxOpen: [],
+        completedMods: [],
+        students: [{ name: 'Dalibi Demo', ref: 'KUNA-01', status: 'An Amince' }],
+        messages: [
+          { id: 'm1', student: 'Dalibi Demo', text: 'Na biya 10,000 FCFA ta MyNita, ina jiran amincewa.', reply: '' }
+        ]
+      }, savedRaw);
+      state.messages = Array.isArray(state.messages) ? state.messages : [];
+
+      function save() {
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (_) {}
+        renderHeader();
+      }
+
+      function toast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.add('hidden'), 2600);
+      }
+
+      function renderHeader() {
+        document.getElementById('hdrPoints').textContent = state.points;
+        document.getElementById('hdrBinary').textContent = `$${state.binBal.toFixed(2)}`;
+        document.getElementById('hdrForex').textContent = `$${state.fxBal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        document.getElementById('binBal').textContent = `$${state.binBal.toFixed(2)}`;
+        document.getElementById('fxBal').textContent = `$${state.fxBal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      }
+
+      document.querySelectorAll('.lang-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const lang = btn.dataset.lang;
+          document.documentElement.lang = lang;
+          document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+          document.querySelectorAll('.lang-btn').forEach((b) => {
+            b.className = b === btn
+              ? 'lang-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-amber-400 text-[#0a101d]'
+              : 'lang-btn px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-300';
+          });
+          toast(`Harshe: ${lang.toUpperCase()}`);
+        });
+      });
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.view;
+          document.querySelectorAll('.nav-btn').forEach((b) => {
+            b.className = b === btn
+              ? 'nav-btn tab-active px-3 py-2 rounded-xl text-xs sm:text-sm whitespace-nowrap border transition'
+              : 'nav-btn card text-slate-300 hover:text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition';
+          });
+          document.querySelectorAll('.app-view').forEach((v) => v.classList.toggle('hidden', v.id !== `view-${target}`));
+          resizeCanvases();
+        });
+      });
+
+      function makeSeries(base, step, count = 65) {
+        let p = base;
+        const arr = [];
+        for (let i = 0; i < count; i++) {
+          const o = p;
+          const c = Math.max(0.0001, o + (Math.random() - 0.49) * step * 2);
+          const h = Math.max(o, c) + Math.random() * step;
+          const l = Math.max(0.0001, Math.min(o, c) - Math.random() * step);
+          arr.push({ o, h, l, c });
+          p = c;
+        }
+        return arr;
+      }
+
+      const binPairs = {
+        'EUR/USD': { price: 1.0852, step: 0.0005, dec: 5, pay: 0.85, series: makeSeries(1.0852, 0.0005) },
+        'GBP/AUD': { price: 1.9420, step: 0.0009, dec: 5, pay: 0.87, series: makeSeries(1.9420, 0.0009) },
+        'BTC/USDT': { price: 96420, step: 110, dec: 1, pay: 0.82, series: makeSeries(96420, 110) }
+      };
+      const fxPairs = {
+        'EUR/USD': { price: 1.085, step: 0.0004, dec: 5, series: makeSeries(1.085, 0.0004) },
+        'GBP/USD': { price: 1.271, step: 0.0005, dec: 5, series: makeSeries(1.271, 0.0005) },
+        'XAU/USD': { price: 2650, step: 3.5, dec: 2, series: makeSeries(2650, 3.5) }
+      };
+
+      const binCanvas = document.getElementById('binCanvas');
+      const binCtx = binCanvas.getContext('2d');
+      const fxCanvas = document.getElementById('fxCanvas');
+      const fxCtx = fxCanvas.getContext('2d');
+      let activeBinTrade = null;
+      let binTick = 0;
+
+      function drawCandles(canvas, ctx, series, count, entryPrice) {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.max(260, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(220, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const w = rect.width, h = rect.height;
+        ctx.clearRect(0, 0, w, h);
+
+        const slice = series.slice(-count);
+        let minP = Infinity, maxP = -Infinity;
+        slice.forEach((c) => { if (c.l < minP) minP = c.l; if (c.h > maxP) maxP = c.h; });
+        const pad = (maxP - minP) * 0.12 || 1;
+        minP -= pad; maxP += pad;
+
+        const yOf = (p) => h - 24 - ((p - minP) / (maxP - minP)) * (h - 48);
+        const stepW = (w - 64) / slice.length;
+
+        ctx.strokeStyle = 'rgba(148,163,184,0.12)';
+        for (let i = 0; i < 5; i++) {
+          const y = 20 + (i * (h - 44)) / 4;
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w - 58, y); ctx.stroke();
+        }
+
+        slice.forEach((c, i) => {
+          const x = 12 + i * stepW + stepW * 0.5;
+          const bull = c.c >= c.o;
+          ctx.strokeStyle = bull ? '#0faf59' : '#db4635';
+          ctx.fillStyle = bull ? '#0faf59' : '#db4635';
+          ctx.beginPath(); ctx.moveTo(x, yOf(c.h)); ctx.lineTo(x, yOf(c.l)); ctx.stroke();
+          const yO = yOf(c.o), yC = yOf(c.c);
+          const bw = Math.max(3, stepW * 0.62);
+          ctx.fillRect(x - bw / 2, Math.min(yO, yC), bw, Math.max(2, Math.abs(yC - yO)));
+        });
+
+        if (entryPrice != null) {
+          const ey = yOf(entryPrice);
+          ctx.strokeStyle = '#f59e0b';
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath(); ctx.moveTo(0, ey); ctx.lineTo(w - 58, ey); ctx.stroke();
+          ctx.setLineDash([]);
+        }
+      }
+
+      function resizeCanvases() {
+        const bp = binPairs[document.getElementById('binPair').value];
+        drawCandles(binCanvas, binCtx, bp.series, 42, activeBinTrade ? activeBinTrade.entry : null);
+        const fp = fxPairs[state.fxPair];
+        drawCandles(fxCanvas, fxCtx, fp.series, state.fxZoom, null);
+      }
+
+      function updateBinPayout() {
+        const pair = binPairs[document.getElementById('binPair').value];
+        const amt = Math.max(1, parseFloat(document.getElementById('binAmt').value) || 1);
+        document.getElementById('binPayout').textContent = `$${(amt * (1 + pair.pay)).toFixed(2)}`;
+      }
+
+      function placeBinTrade(dir) {
+        const pairKey = document.getElementById('binPair').value;
+        const pair = binPairs[pairKey];
+        const amt = Math.max(1, parseFloat(document.getElementById('binAmt').value) || 1);
+        if (activeBinTrade) return toast('Akwai cinikin Binary mai gudana.');
+        if (amt > state.binBal) return toast('Kuɗin asusun Binary bai isa ba.');
+        state.binBal -= amt;
+        activeBinTrade = { pairKey, dir, amt, entry: pair.price, left: state.binExp, pay: pair.pay };
+        save();
+        toast(`An buɗe ${dir} ($${amt})`);
+      }
+
+      document.getElementById('binPair').addEventListener('change', () => { updateBinPayout(); resizeCanvases(); });
+      document.getElementById('binAmt').addEventListener('input', updateBinPayout);
+      document.querySelectorAll('.bin-amt').forEach((b) => b.addEventListener('click', () => { document.getElementById('binAmt').value = b.dataset.amt; updateBinPayout(); }));
+      document.querySelectorAll('.bin-exp').forEach((b) => b.addEventListener('click', () => {
+        state.binExp = Number(b.dataset.exp);
+        document.querySelectorAll('.bin-exp').forEach((x) => x.className = x === b ? 'bin-exp py-2 rounded-xl bg-sky-500/20 border border-sky-400 text-xs font-bold text-white' : 'bin-exp py-2 rounded-xl card text-xs font-bold text-slate-300');
+      }));
+      document.getElementById('binUp').addEventListener('click', () => placeBinTrade('UP'));
+      document.getElementById('binDown').addEventListener('click', () => placeBinTrade('DOWN'));
+      document.getElementById('binReload').addEventListener('click', () => { state.binBal += 10; save(); toast('An ƙara +$10 Demo'); });
+      document.getElementById('binClear').addEventListener('click', () => { state.binHistory = []; save(); renderBinHistory(); });
+
+      function renderBinHistory() {
+        const box = document.getElementById('binHistory');
+        if (!state.binHistory.length) { box.textContent = 'Har yanzu ba a kammala ciniki ba.'; return; }
+        box.innerHTML = state.binHistory.slice(0, 8).map((h) =>
+          `<div class="card rounded-lg px-3 py-1.5 flex justify-between"><span>${h.pair} • ${h.dir} ($${h.amt})</span><strong class="${h.win ? 'text-emerald-400' : 'text-rose-400'}">${h.win ? 'NASARA' : 'ASARA'}</strong></div>`
+        ).join('');
+      }
+
+      document.querySelectorAll('.fx-pair').forEach((b) => b.addEventListener('click', () => {
+        state.fxPair = b.dataset.fx;
+        document.querySelectorAll('.fx-pair').forEach((x) => x.className = x === b ? 'fx-pair px-3 py-1.5 rounded-xl bg-sky-500 text-[#0a101d] font-bold text-xs' : 'fx-pair px-3 py-1.5 rounded-xl card text-slate-300 font-semibold text-xs');
+        resizeCanvases();
+      }));
+      document.getElementById('fxPause').addEventListener('click', (e) => {
+        state.fxPaused = !state.fxPaused;
+        e.target.textContent = state.fxPaused ? '▶ Ci Gaba' : '⏸ Tsayar';
+      });
+      document.querySelectorAll('.fx-spd').forEach((b) => b.addEventListener('click', () => { state.fxSpeed = Number(b.dataset.spd); }));
+      document.getElementById('fxZoomIn').addEventListener('click', () => { state.fxZoom = Math.max(20, state.fxZoom - 8); resizeCanvases(); });
+      document.getElementById('fxZoomOut').addEventListener('click', () => { state.fxZoom = Math.min(80, state.fxZoom + 8); resizeCanvases(); });
+      document.getElementById('fxReset').addEventListener('click', () => { state.fxBal = 10000; state.fxOpen = []; save(); renderFxOpen(); toast('An sake saita Forex zuwa $10,000'); });
+
+      function openFx(side) {
+        const pair = fxPairs[state.fxPair];
+        const lot = parseFloat(document.getElementById('fxLot').value) || 0.1;
+        const tp = parseFloat(document.getElementById('fxTp').value) || null;
+        const sl = parseFloat(document.getElementById('fxSl').value) || null;
+        state.fxOpen.push({ id: Date.now(), pair: state.fxPair, side, lot, entry: pair.price, tp, sl });
+        renderFxOpen();
+        toast(`An buɗe ${side} ${state.fxPair}`);
+      }
+      document.getElementById('fxBuy').addEventListener('click', () => openFx('BUY'));
+      document.getElementById('fxSell').addEventListener('click', () => openFx('SELL'));
+
+      function calcFxPnl() {
+        let total = 0;
+        state.fxOpen.forEach((t) => {
+          const p = fxPairs[t.pair].price;
+          const mult = t.pair === 'XAU/USD' ? 100 : 100000;
+          const diff = t.side === 'BUY' ? (p - t.entry) : (t.entry - p);
+          total += diff * t.lot * mult;
+        });
+        return total;
+      }
+
+      function renderFxOpen() {
+        const box = document.getElementById('fxOpen');
+        if (!state.fxOpen.length) { box.textContent = 'Babu ciniki a buɗe.'; return; }
+        box.innerHTML = state.fxOpen.map((t) =>
+          `<div class="flex items-center justify-between border-b border-[#293856] pb-1"><span><strong>${t.side}</strong> ${t.pair} (${t.lot})</span><button type="button" data-close="${t.id}" class="text-rose-400 font-bold">Rufe</button></div>`
+        ).join('');
+        box.querySelectorAll('[data-close]').forEach((btn) => btn.addEventListener('click', () => {
+          const idx = state.fxOpen.findIndex((x) => String(x.id) === btn.dataset.close);
+          if (idx > -1) {
+            const t = state.fxOpen[idx];
+            const p = fxPairs[t.pair].price;
+            const mult = t.pair === 'XAU/USD' ? 100 : 100000;
+            const pnl = (t.side === 'BUY' ? p - t.entry : t.entry - p) * t.lot * mult;
+            state.fxBal += pnl;
+            state.fxOpen.splice(idx, 1);
+            save();
+            renderFxOpen();
+            toast(`An rufe: ${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)}`);
+          }
+        }));
+      }
+
+      setInterval(() => {
+        Object.keys(binPairs).forEach((k) => {
+          const p = binPairs[k];
+          const last = p.series[p.series.length - 1];
+          p.price = Math.max(0.0001, p.price + (Math.random() - 0.495) * p.step * 0.45);
+          last.c = p.price; last.h = Math.max(last.h, p.price); last.l = Math.min(last.l, p.price);
+        });
+        binTick++;
+        if (binTick % 10 === 0) {
+          Object.keys(binPairs).forEach((k) => {
+            const p = binPairs[k];
+            p.series.push({ o: p.price, h: p.price, l: p.price, c: p.price });
+            if (p.series.length > 100) p.series.shift();
+          });
+        }
+        document.getElementById('binTimer').textContent = `Kyandir: ${10 - (binTick % 10)}s`;
+        const curBin = binPairs[document.getElementById('binPair').value];
+        const lastC = curBin.series[curBin.series.length - 1];
+        document.getElementById('binOhlc').textContent = `O: ${lastC.o.toFixed(curBin.dec)} | H: ${lastC.h.toFixed(curBin.dec)} | L: ${lastC.l.toFixed(curBin.dec)} | C: ${lastC.c.toFixed(curBin.dec)}`;
+        document.getElementById('binPatternText').textContent = lastC.c >= lastC.o ? 'Koren Kyandir (Bullish momentum)' : 'Jan Kyandir (Bearish momentum)';
+
+        if (activeBinTrade) {
+          activeBinTrade.left--;
+          const tp = binPairs[activeBinTrade.pairKey].price;
+          document.getElementById('binActive').textContent = `${activeBinTrade.dir} $${activeBinTrade.amt} • ${activeBinTrade.left}s`;
+          if (activeBinTrade.left <= 0) {
+            const win = activeBinTrade.dir === 'UP' ? tp > activeBinTrade.entry : tp < activeBinTrade.entry;
+            if (win) { state.binBal += activeBinTrade.amt * (1 + activeBinTrade.pay); state.points += 5; }
+            state.binHistory.unshift({ pair: activeBinTrade.pairKey, dir: activeBinTrade.dir, amt: activeBinTrade.amt, win });
+            activeBinTrade = null;
+            save();
+            renderBinHistory();
+            toast(win ? 'NASARA a Binary (+5 maki)!' : 'ASARA a Binary.');
+          }
+        }
+
+        if (!state.fxPaused) {
+          for (let s = 0; s < state.fxSpeed; s++) {
+            Object.keys(fxPairs).forEach((k) => {
+              const p = fxPairs[k];
+              const last = p.series[p.series.length - 1];
+              p.price = Math.max(0.0001, p.price + (Math.random() - 0.495) * p.step * 0.4);
+              last.c = p.price; last.h = Math.max(last.h, p.price); last.l = Math.min(last.l, p.price);
+              if (Math.random() < 0.14) {
+                p.series.push({ o: p.price, h: p.price, l: p.price, c: p.price });
+                if (p.series.length > 120) p.series.shift();
+              }
+            });
+          }
+        }
+        const pnl = calcFxPnl();
+        document.getElementById('fxEq').textContent = `$${(state.fxBal + pnl).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        const pnlEl = document.getElementById('fxPnl');
+        pnlEl.textContent = `${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)}`;
+        pnlEl.className = `font-mono-num ${pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+        resizeCanvases();
+      }, 1000);
+
+      function renderCandles() {
+        const q = document.getElementById('kSearch').value.toLowerCase();
+        const f = document.getElementById('kFilter').value;
+        const grid = document.getElementById('kGrid');
+        const list = CANDLES_DB.filter((c) => (f === 'all' || c.dir === f) && (c.name + c.ha).toLowerCase().includes(q));
+        grid.innerHTML = list.map((c) =>
+          `<div data-k="${c.name}" class="k-card card rounded-2xl p-4 cursor-pointer hover:border-amber-400/60 transition space-y-1.5">
+            <div class="flex justify-between items-center"><strong class="text-white">${c.name}</strong><span class="text-[11px] px-2 py-0.5 rounded-full ${c.dir === 'bull' ? 'bg-emerald-500/20 text-emerald-300' : c.dir === 'bear' ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/20 text-amber-300'}">${c.rate}</span></div>
+            <div class="text-xs text-sky-400 font-semibold">${c.ha}</div>
+            <p class="text-xs text-slate-300">${c.role}</p>
+          </div>`
+        ).join('');
+        grid.querySelectorAll('.k-card').forEach((card) => card.addEventListener('click', () => {
+          const item = CANDLES_DB.find((x) => x.name === card.dataset.k);
+          document.getElementById('kModalTitle').textContent = item.name;
+          document.getElementById('kModalSub').textContent = `${item.ha} • Kiyasin Nasara: ${item.rate}`;
+          document.getElementById('kModalBody').innerHTML = `<p><strong>Aiki:</strong> ${item.role}</p><p><strong>Shawara:</strong> ${item.tip}</p>`;
+          document.getElementById('kModal').classList.remove('hidden');
+        }));
+      }
+      document.getElementById('kSearch').addEventListener('input', renderCandles);
+      document.getElementById('kFilter').addEventListener('change', renderCandles);
+      document.getElementById('kClose').addEventListener('click', () => document.getElementById('kModal').classList.add('hidden'));
+
+      function updCalc() {
+        const r = parseFloat(document.getElementById('rateIn').value) || 0;
+        const u = parseFloat(document.getElementById('usdtIn').value) || 0;
+        document.getElementById('calcOut').textContent = `${Math.round(r * u).toLocaleString()} CFA`;
+        const c = parseFloat(document.getElementById('capIn').value) || 0;
+        const rk = parseFloat(document.getElementById('riskIn').value) || 0;
+        document.getElementById('riskOut').textContent = `${Math.round(c * (rk / 100)).toLocaleString()} CFA`;
+      }
+      ['rateIn', 'usdtIn', 'capIn', 'riskIn'].forEach((id) => document.getElementById(id).addEventListener('input', updCalc));
+      document.getElementById('calcClaim').addEventListener('click', () => { state.points += 2; save(); toast('+2 Maki'); });
+      document.getElementById('riskClaim').addEventListener('click', () => { state.points += 3; save(); toast('+3 Maki'); });
+
+      let qIdx = 0;
+      function renderQuiz() {
+        const item = QUIZ_DB[qIdx];
+        document.getElementById('quizMeta').textContent = `${qIdx + 1} / ${QUIZ_DB.length}`;
+        document.getElementById('quizQ').textContent = item.q;
+        document.getElementById('quizFb').textContent = '';
+        const box = document.getElementById('quizOpts');
+        box.innerHTML = '';
+        item.opts.forEach((o, i) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'w-full card rounded-xl px-3.5 py-2.5 text-left text-xs sm:text-sm hover:border-amber-400';
+          b.textContent = o;
+          b.addEventListener('click', () => {
+            if (i === item.ans) { state.points += 10; save(); document.getElementById('quizFb').textContent = item.exp; }
+            else { document.getElementById('quizFb').textContent = 'Ba daidai ba — sake gwada wani zaɓi.'; }
+          });
+          box.appendChild(b);
+        });
+      }
+      document.getElementById('quizNext').addEventListener('click', () => { qIdx = (qIdx + 1) % QUIZ_DB.length; renderQuiz(); });
+      document.getElementById('copyTermux').addEventListener('click', () => {
+        navigator.clipboard?.writeText(document.getElementById('termuxPre').innerText);
+        toast('An kwafi umarnin Termux');
+      });
+
+      function escapeCsv(val) {
+        return `"${String(val ?? '').replace(/"/g, '""')}"`;
+      }
+
+      function exportStudentsCsv() {
+        const rows = [
+          ['Suna', 'Lambar Gayyata', 'Matsayi'],
+          ...state.students.map((s) => [s.name, s.ref || 'DIRECT', s.status || 'Ana Jira'])
+        ];
+        const csv = '\uFEFF' + rows.map((r) => r.map(escapeCsv).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'kuna-dalibai-2027.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        toast('An fitar da fayil ɗin CSV');
+      }
+
+      function renderAdminInbox() {
+        const box = document.getElementById('adminInbox');
+        if (!state.messages.length) {
+          box.innerHTML = '<div class="card rounded-lg p-2.5 text-slate-400">Babu sako tukuna.</div>';
+          return;
+        }
+        box.innerHTML = state.messages.map((m) => `
+          <div class="card rounded-xl p-2.5 space-y-2">
+            <div class="flex justify-between items-center">
+              <strong class="text-white">${m.student}</strong>
+              <span class="text-[10px] text-amber-300">${m.reply ? 'An amsa' : 'Ana jira'}</span>
+            </div>
+            <p class="text-slate-200">${m.text}</p>
+            ${m.reply ? `<p class="text-emerald-300 bg-black/30 rounded-lg px-2.5 py-1.5"><strong>Admin:</strong> ${m.reply}</p>` : ''}
+            <div class="flex gap-1.5">
+              <input data-reply-in="${m.id}" type="text" value="${m.reply || ''}" placeholder="Rubuta amsa..." class="flex-1 bg-[#0a101d] border border-[#293856] rounded-lg px-2.5 py-1.5 text-white outline-none" />
+              <button type="button" data-reply-btn="${m.id}" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-[#052012] font-bold">Amsa</button>
+            </div>
+          </div>
+        `).join('');
+
+        box.querySelectorAll('[data-reply-btn]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.replyBtn;
+            const input = box.querySelector(`[data-reply-in="${id}"]`);
+            const text = (input?.value || '').trim();
+            if (!text) return toast('Rubuta amsa kafin ka danna Amsa.');
+            const msg = state.messages.find((x) => x.id === id);
+            if (msg) {
+              msg.reply = text;
+              save();
+              renderAdminInbox();
+              toast('An adana amsar Admin');
+            }
+          });
+        });
+      }
+
+      function renderAcademy() {
+        const modBox = document.getElementById('modulesList');
+        modBox.innerHTML = MODULES_11.map((m, i) => {
+          const done = state.completedMods.includes(i);
+          return `<button type="button" data-m="${i}" class="mod-item card rounded-xl p-3 text-left flex items-center justify-between text-xs font-semibold ${done ? 'border-emerald-400 text-emerald-300' : 'text-slate-200'}"><span>${i + 1}. ${m}</span><span>${done ? '✓' : '○'}</span></button>`;
+        }).join('');
+        document.getElementById('modProg').textContent = `${state.completedMods.length} / ${MODULES_11.length} An Kammala`;
+        modBox.querySelectorAll('.mod-item').forEach((b) => b.addEventListener('click', () => {
+          const idx = Number(b.dataset.m);
+          if (state.completedMods.includes(idx)) state.completedMods = state.completedMods.filter((x) => x !== idx);
+          else { state.completedMods.push(idx); state.points += 2; }
+          save(); renderAcademy();
+        }));
+
+        const rBox = document.getElementById('stuRoster');
+        rBox.innerHTML = state.students.map((s) => `<div class="card rounded-lg px-3 py-1.5 flex justify-between"><span>${s.name}</span><span class="text-emerald-400">${s.status}</span></div>`).join('');
+        renderAdminInbox();
+      }
+
+      document.getElementById('addStuBtn').addEventListener('click', () => {
+        const name = document.getElementById('stuName').value.trim();
+        const ref = document.getElementById('stuRef').value.trim() || 'DIRECT';
+        if (!name) return toast('Rubuta sunan ɗalibi.');
+        state.students.unshift({ name, ref, status: 'An Amince' });
+        state.points += 1;
+        document.getElementById('stuName').value = '';
+        save(); renderAcademy();
+        toast('An yi rajista (+1 Maki)');
+      });
+      document.getElementById('exportCsvBtn').addEventListener('click', exportStudentsCsv);
+      document.getElementById('seedMsgBtn').addEventListener('click', () => {
+        state.messages.unshift({
+          id: 'm_' + Date.now(),
+          student: 'Sabon Ɗalibi',
+          text: 'Ina bukatar tabbatar da lambar gayyata ta KUNA.',
+          reply: ''
+        });
+        save();
+        renderAdminInbox();
+        toast('An ƙara sakon gwaji');
+      });
+
+      renderHeader();
+      updateBinPayout();
+      renderBinHistory();
+      renderFxOpen();
+      renderCandles();
+      updCalc();
+      renderQuiz();
+      renderAcademy();
+      resizeCanvases();
+      window.addEventListener('resize', resizeCanvases);
+    })();
+  </script>
+</body>
+</html>
