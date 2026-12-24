@@ -1,293 +1,327 @@
 <!DOCTYPE html>
 <html lang="ha" class="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Koyon Ciniki - Demo Trading Simulator</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & JetBrains Mono -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                    },
-                    colors: {
-                        slatebg: '#0f172a',
-                        slatecard: '#1e293b',
-                        slateborder: '#334155',
-                        bull: '#10b981',
-                        bear: '#ef4444',
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        /* Custom scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #0f172a;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #334155;
-            border-radius: 3px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #475569;
-        }
-        body {
-            background-color: #0f172a;
-            color: #f1f5f9;
-            overflow-x: hidden;
-        }
-        canvas {
-            display: block;
-            width: 100%;
-            height: 100%;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KUNA Mini Apps Hub (1–4)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; background: #090d16; color: #f1f5f9; margin: 0; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .hub-tab-active { background: #16a34a; color: #ffffff; border-color: #22c55e; }
+    .app-view { display: none; }
+    .app-view.active { display: block; }
+  </style>
 </head>
-<body class="font-sans antialiased min-h-screen flex flex-col bg-slatebg text-slate-100">
+<body class="min-h-screen flex flex-col">
 
-    <!-- Top Navigation & Live Account Summary -->
-    <header class="bg-slatecard border-b border-slateborder px-3 sm:px-5 py-3 sticky top-0 z-30 shadow-lg">
-        <div class="max-w-[1600px] mx-auto flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <!-- Brand & Market Selector -->
-            <div class="flex flex-wrap items-center gap-3">
-                <div class="flex items-center gap-2.5 pr-3 border-r border-slateborder">
-                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-bull to-emerald-700 flex items-center justify-center shadow-lg shadow-emerald-900/40">
-                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path>
-                        </svg>
-                    </div>
-                    <div class="leading-tight">
-                        <h1 class="font-bold text-sm sm:text-base text-white tracking-tight">Koyon Ciniki</h1>
-                        <p class="text-[10px] text-emerald-400 uppercase tracking-wider font-semibold">Demo Trading Simulator</p>
-                    </div>
-                </div>
+  <!-- BABBAN HUB BAR (SAUYAWA TSAKANIN MINI APPS 4) -->
+  <nav class="sticky top-0 z-50 bg-[#0b1120]/95 backdrop-blur border-b border-slate-800 px-3 py-2.5">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="px-2 py-1 rounded-lg bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 text-xs font-extrabold">KUNA HUB</span>
+        <span class="text-xs text-slate-400">Mini Apps 4 a Wuri Ɗaya</span>
+      </div>
+      <div class="grid grid-cols-2 sm:flex gap-1.5" id="hubTabs">
+        <button data-hub="app1" class="hub-tab hub-tab-active px-3 py-1.5 rounded-lg border border-slate-700 text-xs font-bold transition">1. Koyon Ciniki</button>
+        <button data-hub="app2" class="hub-tab px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-900 text-slate-300 text-xs font-bold transition">2. KUNA Academy</button>
+        <button data-hub="app3" class="hub-tab px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-900 text-slate-300 text-xs font-bold transition">3. Lissafi & Quiz</button>
+        <button data-hub="app4" class="hub-tab px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-900 text-slate-300 text-xs font-bold transition">4. KUNA QX Demo</button>
+      </div>
+    </div>
+  </nav>
 
-                <!-- Market Selector -->
-                <div class="flex items-center bg-slatebg p-1 rounded-xl border border-slateborder" id="marketTabs">
-                    <button data-pair="BTC/USDT" class="pair-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-slatecard text-white shadow">BTC/USDT</button>
-                    <button data-pair="EUR/USD" class="pair-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white">EUR/USD</button>
-                    <button data-pair="XAU/USD" class="pair-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white">XAU/USD <span class="hidden sm:inline">(Zinariya)</span></button>
-                </div>
-            </div>
-
-            <!-- Live Account Metrics: Asusu, Jimillar Kuɗi, Riba/Asara -->
-            <div class="flex flex-wrap items-center justify-between md:justify-end gap-3 sm:gap-5 border-t md:border-t-0 border-slateborder pt-2 md:pt-0">
-                <div class="text-left md:text-right">
-                    <div class="text-[10px] text-slate-400 uppercase font-medium">Asusu (Balance)</div>
-                    <div id="balanceDisplay" class="font-mono font-bold text-xs sm:text-sm text-white">$10,000.00</div>
-                </div>
-                <div class="h-7 w-px bg-slateborder"></div>
-                <div class="text-left md:text-right">
-                    <div class="text-[10px] text-slate-400 uppercase font-medium">Jimillar Kuɗi (Equity)</div>
-                    <div id="equityDisplay" class="font-mono font-bold text-xs sm:text-sm text-blue-400">$10,000.00</div>
-                </div>
-                <div class="h-7 w-px bg-slateborder"></div>
-                <div class="text-left md:text-right">
-                    <div class="text-[10px] text-slate-400 uppercase font-medium">Riba/Asara (P&L)</div>
-                    <div id="headerPLDisplay" class="font-mono font-bold text-xs sm:text-sm text-slate-300">$0.00</div>
-                </div>
-                <button id="guideBtn" class="px-3 py-2 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/40 text-xs font-semibold text-blue-300 flex items-center gap-1.5 transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
-                    </svg>
-                    <span class="hidden sm:inline">Koyan Kyandir</span>
-                </button>
-            </div>
+  <!-- APP 1: KOYON CINIKI (DEMO TRADING SIMULATOR) -->
+  <section id="view-app1" class="app-view active flex-1 p-3 sm:p-5">
+    <div class="max-w-5xl mx-auto bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+        <div>
+          <h1 class="text-xl font-extrabold text-emerald-400">Koyon Ciniki — Demo Trading Simulator</h1>
+          <p class="text-xs text-slate-400">Asusun Demo $10,000 • BTC/USDT, EUR/USD, XAU/USD</p>
         </div>
-    </header>
+        <div class="flex items-center gap-4 mono text-sm">
+          <div>Balance: <strong id="a1-bal" class="text-white">$10,000.00</strong></div>
+          <div>P&amp;L: <strong id="a1-pnl" class="text-emerald-400">$0.00</strong></div>
+        </div>
+      </div>
 
-    <!-- Main Dashboard Grid -->
-    <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 p-3 sm:p-4 max-w-[1600px] w-full mx-auto">
-
-        <!-- Left Side: Chart Area + Controls + Positions/History -->
-        <div class="lg:col-span-8 xl:col-span-9 flex flex-col gap-4">
-
-            <!-- Chart Toolbar -->
-            <div class="bg-slatecard border border-slateborder rounded-2xl p-2.5 flex flex-wrap items-center justify-between gap-2 shadow">
-                <div class="flex items-center gap-2 flex-wrap">
-                    <!-- Play / Pause -->
-                    <button id="playPauseBtn" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition shadow">
-                        <svg id="pauseIcon" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
-                        <svg id="playIcon" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                        <span id="playPauseText">Tsayarwa</span>
-                    </button>
-
-                    <!-- Speed Selector -->
-                    <div class="flex items-center bg-slatebg rounded-xl border border-slateborder p-0.5 text-xs">
-                        <span class="px-2 text-slate-400 text-[11px] font-medium">Sauri:</span>
-                        <button data-speed="1" class="speed-btn px-2.5 py-1 rounded-lg bg-slatecard text-white font-semibold transition">1x</button>
-                        <button data-speed="2" class="speed-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white font-semibold transition">2x</button>
-                        <button data-speed="5" class="speed-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white font-semibold transition">5x</button>
-                    </div>
-
-                    <!-- MA(10) Toggle -->
-                    <button id="maToggleBtn" class="px-3 py-2 rounded-xl border border-amber-500/40 bg-amber-500/10 text-xs font-semibold text-amber-400 flex items-center gap-1.5 transition hover:bg-amber-500/20">
-                        <span class="w-3 h-0.5 bg-amber-400 inline-block rounded"></span>
-                        <span>MA (10)</span>
-                    </button>
-                </div>
-
-                <!-- Zoom Controls -->
-                <div class="flex items-center gap-1.5">
-                    <span class="text-[11px] text-slate-400 hidden sm:inline">Girman Kyandir:</span>
-                    <button id="zoomInBtn" class="w-8 h-8 flex items-center justify-center rounded-xl bg-slatebg border border-slateborder text-white hover:bg-slate-700 text-sm font-bold transition" title="Matsa Kusa (Zoom In)">+</button>
-                    <button id="zoomOutBtn" class="w-8 h-8 flex items-center justify-center rounded-xl bg-slatebg border border-slateborder text-white hover:bg-slate-700 text-sm font-bold transition" title="Nesa (Zoom Out)">−</button>
-                </div>
+      <div class="grid lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 bg-slate-950 border border-slate-800 rounded-xl p-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="flex gap-1.5">
+              <button onclick="App1.setPair('BTC/USDT')" class="px-2.5 py-1 rounded bg-slate-800 text-xs font-bold">BTC/USDT</button>
+              <button onclick="App1.setPair('EUR/USD')" class="px-2.5 py-1 rounded bg-slate-800 text-xs font-bold">EUR/USD</button>
+              <button onclick="App1.setPair('XAU/USD')" class="px-2.5 py-1 rounded bg-slate-800 text-xs font-bold">XAU/USD</button>
             </div>
-
-            <!-- Live Candlestick Chart Card -->
-            <div class="bg-slatecard border border-slateborder rounded-2xl overflow-hidden shadow-lg flex flex-col">
-                <!-- Chart OHLC Overlay -->
-                <div class="px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-slateborder bg-slatecard">
-                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-mono">
-                        <span class="font-sans font-bold text-white text-sm" id="chartPairLabel">BTC/USDT</span>
-                        <span class="text-slate-400">Buɗe: <strong id="ohlcO" class="text-white">0.00</strong></span>
-                        <span class="text-slate-400">Sama: <strong id="ohlcH" class="text-bull">0.00</strong></span>
-                        <span class="text-slate-400">Ƙasa: <strong id="ohlcL" class="text-bear">0.00</strong></span>
-                        <span class="text-slate-400">Rufe: <strong id="ohlcC" class="text-white">0.00</strong></span>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <span class="w-2 h-2 rounded-full bg-bull animate-pulse" id="liveDot"></span>
-                        <span id="livePriceBadge" class="font-mono font-bold text-xs sm:text-sm text-white">0.00</span>
-                    </div>
-                </div>
-                <div class="relative w-full h-[350px] sm:h-[430px] bg-slatebg" id="chartContainer">
-                    <canvas id="candleCanvas"></canvas>
-                </div>
-            </div>
-
-            <!-- Positions & Trade History Panel -->
-            <div class="bg-slatecard border border-slateborder rounded-2xl overflow-hidden shadow-lg flex flex-col">
-                <div class="flex items-center justify-between border-b border-slateborder px-4">
-                    <div class="flex gap-2">
-                        <button id="tabOpen" class="tab-btn py-3 px-3 text-xs font-semibold border-b-2 border-bull text-white transition">
-                            Cinikin da ke Bude (<span id="openCount">0</span>)
-                        </button>
-                        <button id="tabHistory" class="tab-btn py-3 px-3 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-white transition">
-                            Tarihin Ciniki (<span id="historyCount">0</span>)
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Tables -->
-                <div class="overflow-x-auto max-h-[260px]">
-                    <!-- Open Positions Table -->
-                    <table id="openTradesTable" class="w-full text-left border-collapse text-xs">
-                        <thead class="bg-slatebg text-slate-400 sticky top-0 text-[11px] uppercase">
-                            <tr>
-                                <th class="py-2.5 px-4">Kasuwa</th>
-                                <th class="py-2.5 px-4">Nau'i</th>
-                                <th class="py-2.5 px-4">Adadi ($)</th>
-                                <th class="py-2.5 px-4">Farashin Shiga</th>
-                                <th class="py-2.5 px-4">Farashin Yanzu</th>
-                                <th class="py-2.5 px-4">Riba / Asara</th>
-                                <th class="py-2.5 px-4 text-right">Mataki</th>
-                            </tr>
-                        </thead>
-                        <tbody id="openTradesBody" class="divide-y divide-slateborder/60 font-mono">
-                            <tr>
-                                <td colspan="7" class="py-7 text-center text-slate-400 font-sans">Babu cinikin da ke buɗe a yanzu.</td>
-                            </tr>
-                        </tbody>
-                    </table>
-
-                    <!-- Trade History Table -->
-                    <table id="historyTradesTable" class="w-full text-left border-collapse text-xs hidden">
-                        <thead class="bg-slatebg text-slate-400 sticky top-0 text-[11px] uppercase">
-                            <tr>
-                                <th class="py-2.5 px-4">Kasuwa</th>
-                                <th class="py-2.5 px-4">Nau'i</th>
-                                <th class="py-2.5 px-4">Adadi ($)</th>
-                                <th class="py-2.5 px-4">Shiga → Rufe</th>
-                                <th class="py-2.5 px-4 text-right">Sakamako (Riba/Asara)</th>
-                            </tr>
-                        </thead>
-                        <tbody id="historyTradesBody" class="divide-y divide-slateborder/60 font-mono">
-                            <tr>
-                                <td colspan="5" class="py-7 text-center text-slate-400 font-sans">Babu tarihin ciniki tukuna.</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+            <div class="mono text-xs text-amber-400" id="a1-price">Farashi: --</div>
+          </div>
+          <canvas id="a1-canvas" class="w-full h-64 rounded bg-[#070b14]"></canvas>
         </div>
 
-        <!-- Right Side: Order Panel -->
-        <aside class="lg:col-span-4 xl:col-span-3 flex flex-col gap-4">
-            <div class="bg-slatecard border border-slateborder rounded-2xl p-4 sm:p-5 flex flex-col gap-4 shadow-lg lg:sticky lg:top-[82px]">
-                <div class="flex items-center justify-between border-b border-slateborder pb-3">
-                    <h2 class="font-bold text-sm text-white">Dandalin Ciniki</h2>
-                    <button id="resetAccountBtn" class="text-[11px] text-slate-400 hover:text-bear transition underline font-medium">
-                        Sake Saita Asusu
-                    </button>
-                </div>
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
+          <label class="block text-xs text-slate-400">Adadin Ciniki ($)</label>
+          <input id="a1-amt" type="number" value="500" min="10" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 mono text-sm" />
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="App1.trade('BUY')" class="py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-sm">SAYA (BUY)</button>
+            <button onclick="App1.trade('SELL')" class="py-3 rounded-xl bg-red-600 hover:bg-red-500 font-bold text-sm">SIYARWA (SELL)</button>
+          </div>
+          <button onclick="App1.reset()" class="w-full py-2 rounded-lg bg-slate-800 text-xs text-slate-300">Sake Saita Asusu</button>
+          <div id="a1-msg" class="text-xs text-emerald-300 min-h-[1.25rem]"></div>
+        </div>
+      </div>
 
-                <!-- Amount / Lot Input -->
-                <div>
-                    <div class="flex justify-between text-xs mb-1.5">
-                        <label for="tradeAmount" class="text-slate-300 font-medium">Adadi / Kuɗi ($)</label>
-                        <span class="text-slate-400">Ragowa: <span id="availBalance" class="text-white font-mono">$10,000.00</span></span>
-                    </div>
-                    <div class="relative">
-                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-mono font-bold">$</span>
-                        <input type="number" id="tradeAmount" value="500" min="10" step="10" class="w-full bg-slatebg border border-slateborder rounded-xl py-2.5 pl-8 pr-3 text-white font-mono font-semibold text-sm focus:outline-none focus:border-blue-500 transition">
-                    </div>
-                    <!-- Quick Percentage Selector -->
-                    <div class="grid grid-cols-4 gap-1.5 mt-2">
-                        <button data-pct="0.10" class="pct-btn py-1.5 rounded-lg bg-slatebg hover:bg-slate-700 border border-slateborder text-[11px] font-semibold text-slate-300 hover:text-white transition">10%</button>
-                        <button data-pct="0.25" class="pct-btn py-1.5 rounded-lg bg-slatebg hover:bg-slate-700 border border-slateborder text-[11px] font-semibold text-slate-300 hover:text-white transition">25%</button>
-                        <button data-pct="0.50" class="pct-btn py-1.5 rounded-lg bg-slatebg hover:bg-slate-700 border border-slateborder text-[11px] font-semibold text-slate-300 hover:text-white transition">50%</button>
-                        <button data-pct="1.00" class="pct-btn py-1.5 rounded-lg bg-slatebg hover:bg-slate-700 border border-slateborder text-[11px] font-semibold text-slate-300 hover:text-white transition">100%</button>
-                    </div>
-                </div>
+      <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+        <div class="text-xs font-bold text-slate-400 mb-2">Tarihin Ciniki</div>
+        <div id="a1-hist" class="space-y-1.5 text-xs mono text-slate-300">Babu ciniki tukuna.</div>
+      </div>
+    </div>
+  </section>
 
-                <!-- Optional TP / SL -->
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label for="tpInput" class="block text-[11px] text-bull font-semibold mb-1">Take Profit (TP)</label>
-                        <input type="number" id="tpInput" placeholder="Farashi..." class="w-full bg-slatebg border border-slateborder rounded-xl py-2 px-3 text-white font-mono text-xs focus:outline-none focus:border-bull transition">
-                    </div>
-                    <div>
-                        <label for="slInput" class="block text-[11px] text-bear font-semibold mb-1">Stop Loss (SL)</label>
-                        <input type="number" id="slInput" placeholder="Farashi..." class="w-full bg-slatebg border border-slateborder rounded-xl py-2 px-3 text-white font-mono text-xs focus:outline-none focus:border-bear transition">
-                    </div>
-                </div>
+  <!-- APP 2: KUNA ACADEMY PWA -->
+  <section id="view-app2" class="app-view flex-1 p-3 sm:p-5">
+    <div class="max-w-xl mx-auto bg-[#F7FAF8] text-slate-900 rounded-2xl overflow-hidden shadow-xl border border-emerald-900/20">
+      <div class="bg-gradient-to-r from-[#093420] to-[#16794B] text-white p-4 flex items-center justify-between gap-2">
+        <div>
+          <h2 class="font-extrabold text-base">Kamporito USDT Niger Academy</h2>
+          <p class="text-[11px] text-emerald-100" id="a2-sub">Bude Rajista: 01/01/2027 • Darussa 11</p>
+        </div>
+        <div class="flex gap-1 bg-black/25 p-1 rounded-lg text-[10px] font-bold">
+          <button onclick="App2.setLang('ha')" class="px-2 py-1 rounded bg-white/20">HA</button>
+          <button onclick="App2.setLang('fr')" class="px-2 py-1 rounded hover:bg-white/20">FR</button>
+          <button onclick="App2.setLang('ar')" class="px-2 py-1 rounded hover:bg-white/20">AR</button>
+          <button onclick="App2.setLang('en')" class="px-2 py-1 rounded hover:bg-white/20">EN</button>
+        </div>
+      </div>
 
-                <!-- Big Clear BUY / SELL Action Buttons -->
-                <div class="grid grid-cols-2 gap-3 pt-1">
-                    <button id="buyBtn" class="py-4 px-3 rounded-xl bg-bull hover:bg-emerald-600 active:scale-[0.98] text-white font-bold text-sm transition shadow-lg shadow-emerald-900/40 flex flex-col items-center leading-tight">
-                        <span>SAYA (BUY)</span>
-                        <span class="text-[10px] font-normal opacity-90 mt-1">Farashi Zai Tashi</span>
-                    </button>
-                    <button id="sellBtn" class="py-4 px-3 rounded-xl bg-bear hover:bg-red-600 active:scale-[0.98] text-white font-bold text-sm transition shadow-lg shadow-red-900/40 flex flex-col items-center leading-tight">
-                        <span>SIYARWA (SELL)</span>
-                        <span class="text-[10px] font-normal opacity-90 mt-1">Farashi Zai Faɗi</span>
-                    </button>
-                </div>
+      <div class="p-4 space-y-4">
+        <div class="bg-white rounded-xl p-3.5 border border-slate-200 flex items-center justify-between">
+          <div>
+            <div class="text-xs text-slate-500">Ci gaban Karatu</div>
+            <div class="font-extrabold text-emerald-900 text-sm"><span id="a2-done">0</span> / 11 Darussa</div>
+          </div>
+          <div class="text-right">
+            <div class="text-xs text-slate-500">Biya / Rajista</div>
+            <div class="font-bold text-amber-600 text-xs">10,000 FCFA / $16 BEP-20</div>
+          </div>
+        </div>
 
-                <!-- Toast Notification Area -->
-                <div id="statusToast" class="hidden rounded-xl p-3 text-xs font-semibold text-center transition-all"></div>
+        <div id="a2-modules" class="space-y-2"></div>
 
-                <!-- Quick Student Risk Tip -->
-                <div class="bg-slatebg border border-slateborder rounded-xl p-3.5 mt-1">
-                    <div class="flex items-center gap-1.5 text-amber-400 text-xs font-bold mb-1.5">
-                        <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M11 3a1 1 0 10-2 0v1a1 1 0 102 0V3zM15.657 5.757a1 1 0 00-1.414-1.414l-.707.707a1 1 0 001.414 1.414l.707-.707zM18 10a1 1 0 01-1 1h-1a1 1 0 110-2h1a1 1 0 011 1zM5.05 6.464A1 1 0 106.464 5.05l-.707-.707a1 1 0 00-1.414 1.414l.707.707zM5 10a1 1 0 01-1 1H3a1 1 0 110-2h1a1 1 0 011 1zM8 16v-1h4v1a2 2 0 11-4 0zM12 14c.015-.34.208-.646.477-.859a4 4 0 10-4.954 0c.27.213.462.519.476.859h4.002z"/></svg>
-                        Shawara ga Ɗalibai
-                    </div>
-                    <p class="text-[11px] text-slate-400 leading-relaxed">
-                        Yi amfani da <strong class="text-white">Tsayarwa</strong> don nazarin kasuwa kafin ka shiga ciniki. Kada ka taɓa sanya dukkan kuɗinka a ciniki ɗaya — koyi sarrafa haɗari (Risk Management) a wannan asusun <strong class="text-bull">Demo
+        <div class="bg-white rounded-xl p-3.5 border border-slate-200 space-y-2">
+          <div class="text-xs font-bold text-emerald-900">AI Tutor na KUNA</div>
+          <div id="a2-ai-log" class="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-lg">Sannu! Tambaye ni game da TokenPocket, Binance, Bybit, Quotex, Termux, XAUUSD ko MT4/MT5.</div>
+          <div class="flex gap-2">
+            <input id="a2-ai-in" type="text" placeholder="Rubuta tambaya..." class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-xs" />
+            <button onclick="App2.askAI()" class="px-3 py-2 rounded-lg bg-[#0F5132] text-white text-xs font-bold">Aika</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- APP 3: LISSAFI, HADARI, QUIZ & TERMUX -->
+  <section id="view-app3" class="app-view flex-1 p-3 sm:p-5">
+    <div class="max-w-3xl mx-auto bg-[#13243E] border border-[#D4AF37]/40 rounded-2xl p-4 sm:p-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-[#D4AF37]">KUNA — Lissafi, Hadarin Ciniki &amp; Quiz</h2>
+          <p class="text-xs text-slate-300">Ajiya ta atomatik a wayarka</p>
+        </div>
+        <div class="flex items-center gap-3 bg-[#0A1628] px-4 py-2 rounded-xl border border-[#D4AF37]/30 mono text-sm">
+          <span>Maki: <strong id="a3-score" class="text-[#D4AF37]">0</strong></span>
+          <span>Gwaji: <strong id="a3-att">0</strong></span>
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div class="bg-[#0A1628] p-4 rounded-xl border border-slate-700 space-y-2">
+          <div class="text-sm font-bold text-[#D4AF37]">1. USDT → CFA</div>
+          <input id="a3-rate" type="number" value="610" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm mono" />
+          <input id="a3-usdt" type="number" value="50" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm mono" />
+          <div id="a3-cfa" class="text-lg font-extrabold text-[#D4AF37] mono">30,500 CFA</div>
+          <button onclick="App3.addScore(2)" class="w-full py-2 rounded-lg bg-[#D4AF37] text-[#0A1628] font-bold text-xs">Tabbatar da Gwaji (+2)</button>
+        </div>
+
+        <div class="bg-[#0A1628] p-4 rounded-xl border border-slate-700 space-y-2">
+          <div class="text-sm font-bold text-[#D4AF37]">2. Risk Management</div>
+          <input id="a3-cap" type="number" value="100000" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm mono" />
+          <input id="a3-pct" type="number" value="2" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm mono" />
+          <div id="a3-risk" class="text-lg font-extrabold text-[#D4AF37] mono">2,000 CFA</div>
+          <button onclick="App3.addScore(3)" class="w-full py-2 rounded-lg bg-[#D4AF37] text-[#0A1628] font-bold text-xs">Adana Hadari (+3)</button>
+        </div>
+      </div>
+
+      <div class="bg-[#0A1628] p-4 rounded-xl border border-slate-700 space-y-3">
+        <div class="text-sm font-bold text-[#D4AF37]">3. Gwajin Tambayoyi (Quiz)</div>
+        <p id="a3-q" class="text-sm font-semibold"></p>
+        <div id="a3-opts" class="grid gap-2"></div>
+        <div id="a3-qfb" class="text-xs text-emerald-400"></div>
+        <button onclick="App3.nextQ()" class="px-4 py-2 rounded-lg bg-slate-800 text-xs font-bold">Tambaya Ta Gaba</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- APP 4: KUNA QX DEMO (QUOTEX BINARY SIMULATOR) -->
+  <section id="view-app4" class="app-view flex-1 p-3 sm:p-5">
+    <div class="max-w-5xl mx-auto bg-[#1b2230] border border-[#242e42] rounded-2xl p-4 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#242e42] pb-3">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-lg bg-[#0faf59] flex items-center justify-center font-extrabold text-xs">QX</span>
+          <div>
+            <h2 class="font-bold text-sm">KUNA QX Demo</h2>
+            <p class="text-[11px] text-slate-400">Binary Simulator • Reload 10</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="bg-[#131722] px-3 py-1.5 rounded-lg border border-[#242e42] mono text-sm font-extrabold text-[#0faf59]" id="a4-bal">$10.00</div>
+          <button onclick="App4.reload10()" class="bg-amber-500 text-[#131722] font-bold text-xs px-3 py-2 rounded-lg">↻ Sake Loda 10</button>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-3 gap-3">
+        <div class="lg:col-span-2 bg-[#131722] border border-[#242e42] rounded-xl p-3">
+          <canvas id="a4-canvas" class="w-full h-60 rounded"></canvas>
+          <div id="a4-candle-info" class="mt-2 text-xs text-slate-300">Bayanin Kyandir: Ana loda...</div>
+        </div>
+        <div class="bg-[#131722] border border-[#242e42] rounded-xl p-3 space-y-3">
+          <label class="block text-xs text-slate-400">Zuba Jari ($)</label>
+          <input id="a4-amt" type="number" value="1" min="1" class="w-full bg-[#1b2230] border border-[#242e42] rounded-lg px-3 py-2 mono text-sm" />
+          <div class="text-xs text-slate-400">Ciniki Mai Gudana: <strong id="a4-active" class="text-white">Babu</strong></div>
+          <button onclick="App4.bet('UP')" class="w-full py-3 rounded-xl bg-[#0faf59] font-extrabold text-sm">TASHI (UP) ▲</button>
+          <button onclick="App4.bet('DOWN')" class="w-full py-3 rounded-xl bg-[#db4635] font-extrabold text-sm">FAƊUWA (DOWN) ▼</button>
+        </div>
+      </div>
+
+      <div class="bg-[#131722] border border-[#242e42] rounded-xl p-3">
+        <div class="text-xs font-bold text-slate-400 mb-1.5">Tarihin Ciniki &amp; Sharhi</div>
+        <div id="a4-hist" class="space-y-1 text-xs mono text-slate-300">Har yanzu babu ciniki.</div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // Hub Tab Switching
+    document.querySelectorAll('.hub-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.hub;
+        document.querySelectorAll('.hub-tab').forEach(b => b.classList.toggle('hub-tab-active', b === btn));
+        document.querySelectorAll('.app-view').forEach(v => v.classList.toggle('active', v.id === 'view-' + target));
+        if (target === 'app1') App1.draw();
+        if (target === 'app4') App4.draw();
+      });
+    });
+
+    // APP 1
+    const App1 = (() => {
+      const KEY = 'kuna_hub_app1_v1';
+      let state = JSON.parse(localStorage.getItem(KEY) || 'null') || { bal: 10000, pnl: 0, pair: 'BTC/USDT', pos: null, hist: [] };
+      const prices = { 'BTC/USDT': 96400, 'EUR/USD': 1.085, 'XAU/USD': 2650 };
+      let series = [96350, 96380, 96410, 96390, 96420, 96400, 96440, 96430, 96455, 96400];
+      function save() { localStorage.setItem(KEY, JSON.stringify(state)); render(); }
+      function setPair(p) { state.pair = p; const base = prices[p]; series = Array.from({length:12}, (_,i)=> base + (Math.sin(i)*base*0.002)); save(); draw(); }
+      function trade(side) {
+        const amt = Math.max(10, Number(document.getElementById('a1-amt').value) || 0);
+        if (amt > state.bal) { document.getElementById('a1-msg').textContent = 'Kuɗi bai isa ba.'; return; }
+        const entry = series[series.length - 1];
+        const move = (Math.random() - 0.45) * 0.015;
+        const exit = entry * (1 + (side === 'BUY' ? move : -move));
+        const profit = amt * (side === 'BUY' ? (exit - entry) / entry : (entry - exit) / entry) * 20;
+        state.bal = Math.max(0, state.bal + profit);
+        state.pnl += profit;
+        series.push(exit); if (series.length > 25) series.shift();
+        state.hist.unshift(`${state.pair} ${side} $${amt} → ${profit>=0?'+':''}$${profit.toFixed(2)}`);
+        state.hist = state.hist.slice(0, 8);
+        document.getElementById('a1-msg').textContent = `An rufe ${side}: ${profit>=0?'+':''}$${profit.toFixed(2)}`;
+        save(); draw();
+      }
+      function reset() { state = { bal: 10000, pnl: 0, pair: state.pair, pos: null, hist: [] }; save(); }
+      function render() {
+        document.getElementById('a1-bal').textContent = '$' + state.bal.toFixed(2);
+        const pnlEl = document.getElementById('a1-pnl');
+        pnlEl.textContent = (state.pnl>=0?'+':'') + '$' + state.pnl.toFixed(2);
+        pnlEl.className = state.pnl >= 0 ? 'text-emerald-400' : 'text-red-400';
+        const last = series[series.length - 1];
+        document.getElementById('a1-price').textContent = `${state.pair}: ${last.toFixed(state.pair==='EUR/USD'?4:2)}`;
+        document.getElementById('a1-hist').innerHTML = state.hist.length ? state.hist.map(x=>`<div>${x}</div>`).join('') : 'Babu ciniki tukuna.';
+      }
+      function draw() {
+        const c = document.getElementById('a1-canvas'); if (!c) return;
+        const ctx = c.getContext('2d'); c.width = c.clientWidth || 600; c.height = c.clientHeight || 256;
+        ctx.clearRect(0,0,c.width,c.height);
+        const min = Math.min(...series), max = Math.max(...series), span = Math.max(1e-6, max - min);
+        ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.5; ctx.beginPath();
+        series.forEach((v,i) => {
+          const x = (i/(series.length-1))*(c.width-24)+12;
+          const y = c.height - 16 - ((v-min)/span)*(c.height-32);
+          i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+        });
+        ctx.stroke();
+      }
+      render(); draw();
+      return { setPair, trade, reset, draw };
+    })();
+
+    // APP 2
+    const App2 = (() => {
+      const KEY = 'kuna_hub_app2_v1';
+      const MODULES = ['TokenPocket','Binance','Bybit','Quotex','Pocket Option','Neolife','Termux','TradingView','BCA Biz Connect','XAUUSD','MT4 & MT5'];
+      let state = JSON.parse(localStorage.getItem(KEY) || 'null') || { lang: 'ha', done: [] };
+      function setLang(l) { state.lang = l; localStorage.setItem(KEY, JSON.stringify(state)); render(); }
+      function toggle(i) {
+        state.done.includes(i) ? state.done = state.done.filter(x=>x!==i) : state.done.push(i);
+        localStorage.setItem(KEY, JSON.stringify(state)); render();
+      }
+      function askAI() {
+        const q = (document.getElementById('a2-ai-in').value || '').trim(); if (!q) return;
+        document.getElementById('a2-ai-log').textContent = `Amsa game da "${q}": Tabbatar da tsaron wallet, BEP-20/TRC-20 network, da bin ka'idar 10% a KUNA.`;
+        document.getElementById('a2-ai-in').value = '';
+      }
+      function render() {
+        document.getElementById('a2-done').textContent = state.done.length;
+        document.getElementById('a2-modules').innerHTML = MODULES.map((m,i) => {
+          const ok = state.done.includes(i);
+          return `<button onclick="App2.toggle(${i})" class="w-full flex items-center justify-between px-3 py-2 rounded-xl border text-left text-xs font-bold ${ok?'bg-emerald-50 border-emerald-500 text-emerald-900':'bg-white border-slate-200 text-slate-800'}"><span>${i+1}. ${m}</span><span>${ok?'✓ An gama':'Koyi'}</span></button>`;
+        }).join('');
+      }
+      render();
+      return { setLang, toggle, askAI };
+    })();
+
+    // APP 3
+    const App3 = (() => {
+      const KEY = 'kuna_hub_app3_v1';
+      let state = JSON.parse(localStorage.getItem(KEY) || 'null') || { score: 0, att: 0, qi: 0 };
+      const QS = [
+        { q: 'Me ya fi muhimmanci kafin tura USDT?', opts: ['Tabbatar da network (BEP20/TRC20)', 'Tura ba tare da dubawa ba'], ans: 0 },
+        { q: 'Menene Risk Management?', opts: ['Kayyade asara kafin ciniki', 'Saka dukkan kuɗi a ciniki ɗaya'], ans: 0 }
+      ];
+      function save() { localStorage.setItem(KEY, JSON.stringify(state)); render(); }
+      function addScore(pts) { state.score += pts; state.att += 1; save(); }
+      function nextQ() { state.qi = (state.qi + 1) % QS.length; save(); }
+      function render() {
+        ['a3-rate','a3-usdt'].forEach(id => document.getElementById(id).oninput = calc);
+        ['a3-cap','a3-pct'].forEach(id => document.getElementById(id).oninput = calc);
+        calc();
+        document.getElementById('a3-score').textContent = state.score;
+        document.getElementById('a3-att').textContent = state.att;
+        const item = QS[state.qi];
+        document.getElementById('a3-q').textContent = item.q;
+        document.getElementById('a3-qfb').textContent = '';
+        const box = document.getElementById('a3-opts'); box.innerHTML = '';
+        item.opts.forEach((o,idx) => {
+          const b = document.createElement('button');
+          b.className = 'w-full text-left px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs hover:border-[#D4AF37]';
+          b.textContent = o;
+          b.onclick = () => {
+            state.att += 1;
+            if (idx === item.ans) { state.score += 10; document.getElementById('a3-qfb').textContent = 'Daidai! +10 maki.'; }
+            else { document.getElementById('a3-qfb').textContent = 'Ba daidai ba — sake duba darasi.'; }
+            save();
+          };
+          box.appendChild(b);
+        });
+      }
+      function calc() {
+        const cfa = (Number(document.getElementById('a3-rate').value)||0) * (Number(document.getElementById('a3-usdt').value)||0);
+        const risk
