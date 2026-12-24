@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ha" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Koyon Ciniki - Demo Trading Simulator</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slatebg: '#0f172a',
+                        slatecard: '#1e293b',
+                        slateborder: '#334155',
+                        bull: '#10b981',
+                        bear: '#ef4444',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        body {
+            background-color: #0f172a;
+            color: #f1f5f9;
+            overflow-x: hidden;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col bg-slatebg text-slate-100">
+
+    <!-- Top Navigation & Live Account Summary -->
+    <header class="bg-slatecard border-b border-slateborder px-3 sm:px-5 py-3 sticky top-0 z-30 shadow-lg">
+        <div class="max-w-[1600px] mx-auto flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <!-- Brand & Market Selector -->
+            <div class="flex flex-wrap items-center gap-3">
+                <div class="flex items-center gap-2.5 pr-3 border-r border-slateborder">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-bull to-emerald-700 flex items-center justify-center shadow-lg shadow-emerald-900/40">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path>
+                        </svg>
+                    </div>
+                    <div class="leading-tight">
+                        <h1 class="font-bold text-sm sm:text-base text-white tracking-tight">Koyon Ciniki</h1>
+                        <p class="text-[10px] text-emerald-400 uppercase tracking-wider font-semibold">Demo Trading Simulator</p>
+                    </div>
+                </div>
+
+                <!-- Market Selector -->
+                <div class="flex items-center bg-slatebg p-1 rounded-xl border border-slateborder" id="marketTabs">
+                    <button data-pair="BTC/USDT" class="pair-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-slatecard text-white shadow">BTC/USDT</button>
+                    <button data-pair="EUR/USD" class="pair-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white">EUR/USD</button>
+                    <button data-pair="XAU/USD" class="pair-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white">XAU/USD <span class="hidden sm:inline">(Zinariya)</span></button>
+                </div>
+            </div>
+
+            <!-- Live Account Metrics: Asusu, Jimillar Kuɗi, Riba/Asara -->
+            <div class="flex flex-wrap items-center justify-between md:justify-end gap-3 sm:gap-5 border-t md:border-t-0 border-slateborder pt-2 md:pt-0">
+                <div class="text-left md:text-right">
+                    <div class="text-[10px] text-slate-400 uppercase font-medium">Asusu (Balance)</div>
+                    <div id="balanceDisplay" class="font-mono font-bold text-xs sm:text-sm text-white">$10,000.00</div>
+                </div>
+                <div class="h-7 w-px bg-slateborder"></div>
+                <div class="text-left md:text-right">
+                    <div class="text-[10px] text-slate-400 uppercase font-medium">Jimillar Kuɗi (Equity)</div>
+                    <div id="equityDisplay" class="font-mono font-bold text-xs sm:text-sm text-blue-400">$10,000.00</div>
+                </div>
+                <div class="h-7 w-px bg-slateborder"></div>
+                <div class="text-left md:text-right">
+                    <div class="text-[10px] text-slate-400 uppercase font-medium">Riba/Asara (P&L)</div>
+                    <div id="headerPLDisplay" class="font-mono font-bold text-xs sm:text-sm text-slate-300">$0.00</div>
+                </div>
+                <button id="guideBtn" class="px-3 py-2 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/40 text-xs font-semibold text-blue-300 flex items-center gap-1.5 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                    </svg>
+                    <span class="hidden sm:inline">Koyan Kyandir</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dashboard Grid -->
+    <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 p-3 sm:p-4 max-w-[1600px] w-full mx-auto">
+
+        <!-- Left Side: Chart Area + Controls + Positions/History -->
+        <div class="lg:col-span-8 xl:col-span-9 flex flex-col gap-4">
+
+            <!-- Chart Toolbar -->
+            <div class="bg-slatecard border border-slateborder rounded-2xl p-2.5 flex flex-wrap items-center justify-between gap-2 shadow">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <!-- Play / Pause -->
+                    <button id="playPauseBtn" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition shadow">
+                        <svg id="pauseIcon" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                        <svg id="playIcon" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                        <span id="playPauseText">Tsayarwa</span>
+                    </button>
+
+                    <!-- Speed Selector -->
+                    <div class="flex items-center bg-slatebg rounded-xl border border-slateborder p-0.5 text-xs">
+                        <span class="px-2 text-slate-400 text-[11px] font-medium">Sauri:</span>
+                        <button data-speed="1" class="speed-btn px-2.5 py-1 rounded-lg bg-slatecard text-white font-semibold transition">1x</button>
+                        <button data-speed="2" class="speed-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white font-semibold transition">2x</button>
+                        <button data-speed="5" class="speed-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white font-semibold transition">5x</button>
+                    </div>
+
+                    <!-- MA(10) Toggle -->
+                    <button id="maToggleBtn" class="px-3 py-2 rounded-xl border border-amber-500/40 bg-amber-500/10 text-xs font-semibold text-amber-400 flex items-center gap-1.5 transition hover:bg-amber-500/20">
+                        <span class="w-3 h-0.5 bg-amber-400 inline-block rounded"></span>
+                        <span>MA (10)</span>
+                    </button>
+                </div>
+
+                <!-- Zoom Controls -->
+                <div class="flex items-center gap-1.5">
+                    <span class="text-[11px] text-slate-400 hidden sm:inline">Girman Kyandir:</span>
+                    <button id="zoomInBtn" class="w-8 h-8 flex items-center justify-center rounded-xl bg-slatebg border border-slateborder text-white hover:bg-slate-700 text-sm font-bold transition" title="Matsa Kusa (Zoom In)">+</button>
+                    <button id="zoomOutBtn" class="w-8 h-8 flex items-center justify-center rounded-xl bg-slatebg border border-slateborder text-white hover:bg-slate-700 text-sm font-bold transition" title="Nesa (Zoom Out)">−</button>
+                </div>
+            </div>
+
+            <!-- Live Candlestick Chart Card -->
+            <div class="bg-slatecard border border-slateborder rounded-2xl overflow-hidden shadow-lg flex flex-col">
+                <!-- Chart OHLC Overlay -->
+                <div class="px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-slateborder bg-slatecard">
+                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-mono">
+                        <span class="font-sans font-bold text-white text-sm" id="chartPairLabel">BTC/USDT</span>
+                        <span class="text-slate-400">Buɗe: <strong id="ohlcO" class="text-white">0.00</strong></span>
+                        <span class="text-slate-400">Sama: <strong id="ohlcH" class="text-bull">0.00</strong></span>
+                        <span class="text-slate-400">Ƙasa: <strong id="ohlcL" class="text-bear">0.00</strong></span>
+                        <span class="text-slate-400">Rufe: <strong id="ohlcC" class="text-white">0.00</strong></span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-bull animate-pulse" id="liveDot"></span>
+                        <span id="livePriceBadge" class="font-mono font-bold text-xs sm:text-sm text-white">0.00</span>
+                    </div>
+                </div>
+                <div class="relative w-full h-[350px] sm:h-[430px] bg-slatebg" id="chartContainer">
+                    <canvas id="candleCanvas"></canvas>
+                </div>
+            </div>
+
+            <!-- Positions & Trade History Panel -->
+            <div class="bg-slatecard border border-slateborder rounded-2xl overflow-hidden shadow-lg flex flex-col">
+                <div class="flex items-center justify-between border-b border-slateborder px-4">
+                    <div class="flex gap-2">
+                        <button id="tabOpen" class="tab-btn py-3 px-3 text-xs font-semibold border-b-2 border-bull text-white transition">
+                            Cinikin da ke Bude (<span id="openCount">0</span>)
+                        </button>
+                        <button id="tabHistory" class="tab-btn py-3 px-3 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-white transition">
+                            Tarihin Ciniki (<span id="historyCount">0</span>)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tables -->
+                <div class="overflow-x-auto max-h-[260px]">
+                    <!-- Open Positions Table -->
+                    <table id="openTradesTable" class="w-full text-left border-collapse text-xs">
+                        <thead class="bg-slatebg text-slate-400 sticky top-0 text-[11px] uppercase">
+                            <tr>
+                                <th class="py-2.5 px-4">Kasuwa</th>
+                                <th class="py-2.5 px-4">Nau'i</th>
+                                <th class="py-2.5 px-4">Adadi ($)</th>
+                                <th class="py-2.5 px-4">Farashin Shiga</th>
+                                <th class="py-2.5 px-4">Farashin Yanzu</th>
+                                <th class="py-2.5 px-4">Riba / Asara</th>
+                                <th class="py-2.5 px-4 text-right">Mataki</th>
+                            </tr>
+                        </thead>
+                        <tbody id="openTradesBody" class="divide-y divide-slateborder/60 font-mono">
+                            <tr>
+                                <td colspan="7" class="py-7 text-center text-slate-400 font-sans">Babu cinikin da ke buɗe a yanzu.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <!-- Trade History Table -->
+                    <table id="historyTradesTable" class="w-full text-left border-collapse text-xs hidden">
+                        <thead class="bg-slatebg text-slate-400 sticky top-0 text-[11px] uppercase">
+                            <tr>
+                                <th class="py-2.5 px-4">Kasuwa</th>
+                                <th class="py-2.5 px-4">Nau'i</th>
+                                <th class="py-2.5 px-4">Adadi ($)</th>
+                                <th class="py-2.5 px-4">Shiga → Rufe</th>
+                                <th class="py-2.5 px-4 text-right">Sakamako (Riba/Asara)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTradesBody" class="divide-y divide-slateborder/60 font-mono">
+                            <tr>
+                                <td colspan="5" class="py-7 text-center text-slate-400 font-sans">Babu tarihin ciniki tukuna.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side: Order Panel -->
+        <aside class="lg:col-span-4 xl:col-span-3 flex flex-col gap-4">
+            <div class="bg-slatecard border border-slateborder rounded-2xl p-4 sm:p-5 flex flex-col gap-4 shadow-lg lg:sticky lg:top-[82px]">
+                <div class="flex items-center justify-between border-b border-slateborder pb-3">
+                    <h2 class="font-bold text-sm text-white">Dandalin Ciniki</h2>
+                    <button id="resetAccountBtn" class="text-[11px] text-slate-400 hover:text-bear transition underline font-medium">
+                        Sake Saita Asusu
+                    </button>
+                </div>
+
+                <!-- Amount / Lot Input -->
+                <div>
+                    <div class="flex justify-between text-xs mb-1.5">
+                        <label for="tradeAmount" class="text-slate-300 font-medium">Adadi / Kuɗi ($)</label>
+                        <span class="text-slate-400">Ragowa: <span id="availBalance" class="text-white font-mono">$10,000.00</span></span>
+                    </div>
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-mono font-bold">$</span>
+                        <input type="number" id="tradeAmount" value="500" min="10" step="10" class="w-full bg-slatebg border border-slateborder rounded-xl py-2.5 pl-8 pr-3 text-white font-mono font-semibold text-sm focus:outline-none focus:border-blue-500 transition">
+                    </div>
+                    <!-- Quick Percentage Selector -->
+                    <div class="grid grid-cols-4 gap-1.5 mt-2">
+                        <button data-pct="0.10" class="pct-btn py-1.5 rounded-lg bg-slatebg hover:bg-slate-700 border border-slateborder text-[11px] font-semibold text-slate-300 hover:text-white transition">10%</button>
+                        <button data-pct="0.25" class="pct-btn py-1.5 rounded-lg bg-slatebg hover:bg-slate-700 border border-slateborder text-[11px] font-semibold text-slate-300 hover:text-white transition">25%</button>
+                        <button data-pct="0.50" class="pct-btn py-1.5 rounded-lg bg-slatebg hover:bg-slate-700 border border-slateborder text-[11px] font-semibold text-slate-300 hover:text-white transition">50%</button>
+                        <button data-pct="1.00" class="pct-btn py-1.5 rounded-lg bg-slatebg hover:bg-slate-700 border border-slateborder text-[11px] font-semibold text-slate-300 hover:text-white transition">100%</button>
+                    </div>
+                </div>
+
+                <!-- Optional TP / SL -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="tpInput" class="block text-[11px] text-bull font-semibold mb-1">Take Profit (TP)</label>
+                        <input type="number" id="tpInput" placeholder="Farashi..." class="w-full bg-slatebg border border-slateborder rounded-xl py-2 px-3 text-white font-mono text-xs focus:outline-none focus:border-bull transition">
+                    </div>
+                    <div>
+                        <label for="slInput" class="block text-[11px] text-bear font-semibold mb-1">Stop Loss (SL)</label>
+                        <input type="number" id="slInput" placeholder="Farashi..." class="w-full bg-slatebg border border-slateborder rounded-xl py-2 px-3 text-white font-mono text-xs focus:outline-none focus:border-bear transition">
+                    </div>
+                </div>
+
+                <!-- Big Clear BUY / SELL Action Buttons -->
+                <div class="grid grid-cols-2 gap-3 pt-1">
+                    <button id="buyBtn" class="py-4 px-3 rounded-xl bg-bull hover:bg-emerald-600 active:scale-[0.98] text-white font-bold text-sm transition shadow-lg shadow-emerald-900/40 flex flex-col items-center leading-tight">
+                        <span>SAYA (BUY)</span>
+                        <span class="text-[10px] font-normal opacity-90 mt-1">Farashi Zai Tashi</span>
+                    </button>
+                    <button id="sellBtn" class="py-4 px-3 rounded-xl bg-bear hover:bg-red-600 active:scale-[0.98] text-white font-bold text-sm transition shadow-lg shadow-red-900/40 flex flex-col items-center leading-tight">
+                        <span>SIYARWA (SELL)</span>
+                        <span class="text-[10px] font-normal opacity-90 mt-1">Farashi Zai Faɗi</span>
+                    </button>
+                </div>
+
+                <!-- Toast Notification Area -->
+                <div id="statusToast" class="hidden rounded-xl p-3 text-xs font-semibold text-center transition-all"></div>
+
+                <!-- Quick Student Risk Tip -->
+                <div class="bg-slatebg border border-slateborder rounded-xl p-3.5 mt-1">
+                    <div class="flex items-center gap-1.5 text-amber-400 text-xs font-bold mb-1.5">
+                        <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M11 3a1 1 0 10-2 0v1a1 1 0 102 0V3zM15.657 5.757a1 1 0 00-1.414-1.414l-.707.707a1 1 0 001.414 1.414l.707-.707zM18 10a1 1 0 01-1 1h-1a1 1 0 110-2h1a1 1 0 011 1zM5.05 6.464A1 1 0 106.464 5.05l-.707-.707a1 1 0 00-1.414 1.414l.707.707zM5 10a1 1 0 01-1 1H3a1 1 0 110-2h1a1 1 0 011 1zM8 16v-1h4v1a2 2 0 11-4 0zM12 14c.015-.34.208-.646.477-.859a4 4 0 10-4.954 0c.27.213.462.519.476.859h4.002z"/></svg>
+                        Shawara ga Ɗalibai
+                    </div>
+                    <p class="text-[11px] text-slate-400 leading-relaxed">
+                        Yi amfani da <strong class="text-white">Tsayarwa</strong> don nazarin kasuwa kafin ka shiga ciniki. Kada ka taɓa sanya dukkan kuɗinka a ciniki ɗaya — koyi sarrafa haɗari (Risk Management) a wannan asusun <strong class="text-bull">Demo
